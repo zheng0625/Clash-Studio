@@ -1,0 +1,396 @@
+{
+  "version": "2026-10-22",
+  "group_name": "🤖 AI 服务",
+  "services": [
+    {
+      "name": "OpenAI / ChatGPT / Codex / Sora",
+      "rules": [
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "openai.com"
+        },
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "chatgpt.com"
+        },
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "chat.com"
+        },
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "sora.com"
+        },
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "oaistatic.com"
+        },
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "oaiusercontent.com"
+        }
+      ]
+    },
+    {
+      "name": "Claude / Anthropic",
+      "rules": [
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "anthropic.com"
+        },
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "claude.ai"
+        },
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "claude.com"
+        },
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "claudeusercontent.com"
+        }
+      ]
+    },
+    {
+      "name": "Gemini / Google AI Studio",
+      "rules": [
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "gemini.google.com"
+        },
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "aistudio.google.com"
+        },
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "ai.google.dev"
+        },
+        {
+          "type": "DOMAIN",
+          "domain": "generativelanguage.googleapis.com"
+        },
+        {
+          "type": "DOMAIN",
+          "domain": "alkalimakersuite-pa.clients6.google.com"
+        },
+        {
+          "type": "DOMAIN",
+          "domain": "proactivebackend-pa.googleapis.com"
+        }
+      ]
+    },
+    {
+      "name": "NotebookLM",
+      "rules": [
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "notebooklm.google.com"
+        },
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "notebooklm.google"
+        },
+        {
+          "type": "DOMAIN",
+          "domain": "notebooklm.googleapis.com"
+        },
+        {
+          "type": "DOMAIN",
+          "domain": "notebooklm-pa.googleapis.com"
+        }
+      ]
+    },
+    {
+      "name": "Gemini Code Assist",
+      "rules": [
+        {
+          "type": "DOMAIN",
+          "domain": "cloudaicompanion.googleapis.com"
+        },
+        {
+          "type": "DOMAIN",
+          "domain": "cloudcode-pa.googleapis.com"
+        },
+        {
+          "type": "DOMAIN",
+          "domain": "daily-cloudcode-pa.googleapis.com"
+        }
+      ]
+    },
+    {
+      "name": "Grok / xAI",
+      "rules": [
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "grok.com"
+        },
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "x.ai"
+        },
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "grok.x.com"
+        }
+      ]
+    },
+    {
+      "name": "Microsoft Copilot",
+      "rules": [
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "copilot.com"
+        },
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "copilot.microsoft.com"
+        },
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "copilot.cloud.microsoft"
+        }
+      ]
+    },
+    {
+      "name": "Perplexity",
+      "rules": [
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "perplexity.ai"
+        },
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "perplexity.com"
+        },
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "pplx.ai"
+        },
+        {
+          "type": "DOMAIN",
+          "domain": "ppl-ai-file-upload.s3.amazonaws.com"
+        },
+        {
+          "type": "DOMAIN",
+          "domain": "pplx-res.cloudinary.com"
+        }
+      ]
+    },
+    {
+      "name": "Poe",
+      "rules": [
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "poe.com"
+        },
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "poecdn.net"
+        }
+      ]
+    },
+    {
+      "name": "Meta AI",
+      "rules": [
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "meta.ai"
+        }
+      ]
+    },
+    {
+      "name": "Muse AI",
+      "rules": [
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "muse.ai"
+        }
+      ]
+    },
+    {
+      "name": "Mistral / Le Chat",
+      "rules": [
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "mistral.ai"
+        }
+      ]
+    },
+    {
+      "name": "Cohere",
+      "rules": [
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "cohere.com"
+        },
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "cohere.ai"
+        }
+      ]
+    },
+    {
+      "name": "Groq",
+      "rules": [
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "groq.com"
+        }
+      ]
+    },
+    {
+      "name": "Cerebras",
+      "rules": [
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "cerebras.ai"
+        }
+      ]
+    },
+    {
+      "name": "OpenRouter",
+      "rules": [
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "openrouter.ai"
+        }
+      ]
+    },
+    {
+      "name": "Cursor",
+      "rules": [
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "cursor.com"
+        },
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "cursor.sh"
+        },
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "cursorapi.com"
+        },
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "cursor-cdn.com"
+        },
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "cursorvm.com"
+        }
+      ]
+    },
+    {
+      "name": "Windsurf / Codeium",
+      "rules": [
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "windsurf.com"
+        },
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "windsurf.build"
+        },
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "codeium.com"
+        },
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "codeiumdata.com"
+        }
+      ]
+    },
+    {
+      "name": "GitHub Copilot",
+      "rules": [
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "githubcopilot.com"
+        },
+        {
+          "type": "DOMAIN",
+          "domain": "copilot-proxy.githubusercontent.com"
+        },
+        {
+          "type": "DOMAIN",
+          "domain": "copilot-workspace.githubnext.com"
+        },
+        {
+          "type": "DOMAIN",
+          "domain": "copilotprodattachments.blob.core.windows.net"
+        }
+      ]
+    },
+    {
+      "name": "Hugging Face",
+      "rules": [
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "huggingface.co"
+        },
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "hf.co"
+        },
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "hf.space"
+        }
+      ]
+    },
+    {
+      "name": "Midjourney",
+      "rules": [
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "midjourney.com"
+        }
+      ]
+    },
+    {
+      "name": "ElevenLabs",
+      "rules": [
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "elevenlabs.io"
+        },
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "elevenlabs.com"
+        }
+      ]
+    },
+    {
+      "name": "Suno",
+      "rules": [
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "suno.com"
+        },
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "suno.ai"
+        }
+      ]
+    },
+    {
+      "name": "Runway",
+      "rules": [
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "runway.com"
+        },
+        {
+          "type": "DOMAIN-SUFFIX",
+          "domain": "runwayml.com"
+        }
+      ]
+    }
+  ],
+  "service_count": 24,
+  "rule_count": 67
+}

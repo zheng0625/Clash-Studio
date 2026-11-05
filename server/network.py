@@ -82,7 +82,7 @@ class NetworkMonitor:
                   "message": "IPPure 查询暂不可用，请稍后重试"}
         try:
             with httpx.Client(proxy=proxy, trust_env=False, timeout=httpx.Timeout(8, connect=4),
-                              follow_redirects=True, headers={"User-Agent": "ClashStudio/1.3.0", "Accept": "application/json"}) as client:
+                              follow_redirects=True, headers={"User-Agent": "ClashStudio/1.4.0", "Accept": "application/json"}) as client:
                 value = self._json(client, "https://my.ippure.com/v1/info")
                 ip = ipaddress.ip_address(value.get("ip", ""))
                 country, region, city = (str(value.get(key) or "")[:100] for key in ("country", "region", "city"))

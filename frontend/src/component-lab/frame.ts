@@ -41,7 +41,7 @@ mockIPC(async(command,args)=>{
   const payload=(args||{}) as Record<string,any>
   if(command==='backend_request'){const response=await window.fetch(String(payload.path),{method:payload.method,body:payload.body==null?undefined:JSON.stringify(payload.body)});return {status:response.status,data:await response.json()}}
   if(command==='startup_status')return {phase:'ready'}
-  if(command==='desktop_info')return {backend_base:location.origin,version:'1.3.0',desktop:true}
+  if(command==='desktop_info')return {backend_base:location.origin,version:'1.4.0',desktop:true}
   if(command==='system_locale')return 'zh-CN'
   if(command==='desktop_preferences')return preferences
   if(command==='set_desktop_preferences'){preferences=payload.preferences;return preferences}

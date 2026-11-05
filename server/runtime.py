@@ -508,7 +508,6 @@ class Runtime:
             migrating = bool(tun and running and (
                 (linux and not self.active.get('tun')) or
                 (not linux and not is_admin() and not isinstance(self.process, ElevatedProcess))))
-            rollback = None
             choices = self.selections.get(row['id'])
             if running and self.active["mixed_port"] != port:
                 raise HTTPException(409, "修改代理端口需要先停止内核")
@@ -549,7 +548,6 @@ class Runtime:
                     if linux and self.active['profile_id'] == row['id']:
                         choices.update({name: item['now'] for name, item in self.request('GET', '/proxies').get('proxies', {}).items()
                                         if item.get('type') == 'Selector' and item.get('now')})
-                    rollback = (copy.deepcopy(self.last_composed), dict(self.active_row), self.active["mixed_port"], bool(self.proxy.status().get("owned")))
                     self._stop_locked()
                     running = False
                 self._phase('loading')
@@ -588,7 +586,8 @@ class Runtime:
                         self._stop_locked()
                         raise HTTPException(502, "内核启动超时，已停止；详情见 data/runtime/core.log")
                     if not self.alive():
-                        raise HTTPException(502, "内核启动失败；详情见 data/runtime/core.log")
+                        exit_code = self.process.poll() if self.process is not None else None
+                        raise HTTPException(502, {'code':'HELPER_CORE_EXIT', 'message':f"内核启动后退出（退出代码 {exit_code}）；详情见 data/runtime/core.log"})
                     try:
                         deadline = time.monotonic() + 2
                         while True:
@@ -668,9 +667,18 @@ class Runtime:
                     with self.lock:
                         self.operation = {**self.operation, 'rollback': 'verified' if restored else 'stopped'}
                     self.event('配置应用失败：' + ('已核验并恢复旧配置' if restored else '恢复未确认，已停止内核并尝试恢复系统代理'))
+                    cause = getattr(error, 'detail', None)
+                    cause = cause if isinstance(cause, dict) and str(cause.get('code', '')).startswith('HELPER_') else None
+                    reason = ''
+                    if cause:
+                        reason = '；' + cause['message']
+                        if isinstance(cause.get('os_error'), int):
+                            reason += f"（Windows 错误 {cause['os_error']}）"
+                        self.event(cause['code'] + reason)
                     raise HTTPException(409 if self._cancel.is_set() else 502,
-                                        {'message': '配置应用失败，已核验恢复旧配置' if restored else '配置未提交，已停止内核并尝试恢复系统代理',
+                                        {'message': ('配置应用失败，已核验恢复旧配置' if restored else '配置未提交，已停止内核并尝试恢复系统代理') + reason,
                                          'code': 'APPLY_CANCELLED' if self._cancel.is_set() else 'APPLY_ROLLED_BACK' if restored else 'APPLY_STOPPED',
+                                         'cause': cause,
                                          'retryable': True, 'operation_id': self.operation['operation_id'], 'rollback': 'verified' if restored else 'stopped'}) from error
                 raise
             finally:
@@ -726,6 +734,11 @@ class Runtime:
                 self.invalidate_connections()
                 self.invalidate_egress()
                 self.proxy.restore()
+                self.process = None
+                self.active = None
+                self.last_composed = None
+                self.active_row = None
+                self.last_traffic = {**self.last_traffic, 'running': False, 'connections': 0}
                 self.event("内核已退出；已尝试恢复由本程序设置的系统代理")
                 if self.log_handle:
                     self.log_handle.close()
@@ -771,6 +784,8 @@ class Runtime:
             self.invalidate_connections()
             self.invalidate_egress()
             self.active = None
+            self.last_composed = None
+            self.active_row = None
             self.last_traffic = {**self.last_traffic, "running": False, "connections": 0}
             if self.log_handle:
                 self.log_handle.close()

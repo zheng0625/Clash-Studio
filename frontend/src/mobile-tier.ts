@@ -23,7 +23,9 @@ function computeTier(): 'compact' | 'tablet' | null {
   // stay on the pre-keyboard height so the shell does not fold mid-typing.
   const height = keyboardShrunk ? stableHeight : window.innerHeight
   if (android) {
-    if (width > height && width >= 960 && height >= 600) return 'tablet'
+    // Classify both tablet orientations using the stable CSS viewport; phone
+    // landscape stays compact and opening the keyboard does not change tiers.
+    if (Math.min(width, height) >= 600) return 'tablet'
     return 'compact'
   }
   // A small native desktop window still needs all seven Dock pages and

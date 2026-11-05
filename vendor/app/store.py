@@ -1,8 +1,12 @@
 from __future__ import annotations
 
 import json
+import os
+import re
 import secrets
 import sqlite3
+import tempfile
+import threading
 import uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -21,6 +25,9 @@ class Store:
     def __init__(self, directory: Path):
         directory.mkdir(parents=True, exist_ok=True)
         self.path = directory / "studio.sqlite3"
+        self.yaml_directory = directory / 'subscriptions'
+        self.yaml_directory.mkdir(parents=True, exist_ok=True)
+        self.file_lock = threading.RLock()
         with self.connect() as db:
             db.executescript("""
                 PRAGMA journal_mode=WAL;
@@ -40,6 +47,53 @@ class Store:
                     yaml TEXT NOT NULL, created_at TEXT NOT NULL
                 );
             """)
+        # Upgrade existing installations without replacing user-edited files.
+        with self.file_lock, self.connect() as db:
+            for row in db.execute('SELECT id,published FROM subscriptions'):
+                path = self.yaml_path(row['id'])
+                if not path.exists():
+                    self._write_yaml(path, row['published'])
+
+    def yaml_path(self, sub_id):
+        if not isinstance(sub_id, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,128}', sub_id):
+            raise ValueError('Invalid subscription file identifier')
+        return self.yaml_directory / (sub_id + '.yaml')
+
+    @staticmethod
+    def _write_yaml(path, text):
+        fd, temporary = tempfile.mkstemp(prefix=path.name + '.', suffix='.tmp', dir=path.parent)
+        try:
+            with os.fdopen(fd, 'w', encoding='utf-8', newline='') as stream:
+                stream.write(text)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary, path)
+        finally:
+            Path(temporary).unlink(missing_ok=True)
+
+    @contextmanager
+    def yaml_transaction(self, sub_id):
+        # Keep file replacement inside the database transaction; undo it if the
+        # SQL commit fails. The lock serializes writes to the same managed files.
+        with self.file_lock:
+            path, previous, changed = self.yaml_path(sub_id), None, False
+            def sync(text):
+                nonlocal previous, changed
+                previous = path.read_bytes().decode('utf-8') if path.exists() else None
+                if text is None:
+                    path.unlink(missing_ok=True)
+                else:
+                    self._write_yaml(path, text)
+                changed = True
+            try:
+                yield sync
+            except BaseException:
+                if changed:
+                    if previous is None:
+                        path.unlink(missing_ok=True)
+                    else:
+                        self._write_yaml(path, previous)
+                raise
 
     @contextmanager
     def connect(self):
@@ -67,13 +121,14 @@ class Store:
     def create(self, title, source_type, source_url, source, edits, published, headers):
         sub_id = uuid.uuid4().hex
         stamp = now()
-        with self.connect() as db:
+        with self.yaml_transaction(sub_id) as sync, self.connect() as db:
             db.execute("""INSERT INTO subscriptions
                 (id,title,source_type,source_url,source,edits,published,token,created_at,updated_at,refreshed_at,source_headers)
                 VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (sub_id, title, source_type, source_url, source, json.dumps(edits, ensure_ascii=False),
                  published, secrets.token_urlsafe(24), stamp, stamp, stamp, json.dumps(headers)))
             self.snapshot(db, sub_id, "首次导入")
+            sync(published)
         return sub_id
 
     @staticmethod
@@ -91,7 +146,7 @@ class Store:
         if not values or not set(values) <= allowed:
             raise ValueError("Invalid update")
         values = {**values, "updated_at": now()}
-        with self.connect() as db:
+        with self.yaml_transaction(sub_id) as sync, self.connect() as db:
             statement = ",".join(f"{key}=?" for key in values)
             result = db.execute(f"UPDATE subscriptions SET {statement},revision=revision+1 WHERE id=? AND revision=?",
                                 (*values.values(), sub_id, revision))
@@ -99,6 +154,8 @@ class Store:
                 raise StaleRevision()
             if label:
                 self.snapshot(db, sub_id, label)
+            if 'published' in values:
+                sync(values['published'])
 
     def history(self, sub_id):
         with self.connect() as db:
@@ -116,7 +173,8 @@ class Store:
             return dict(row) if row else None
 
     def delete(self, sub_id, revision):
-        with self.connect() as db:
+        with self.yaml_transaction(sub_id) as sync, self.connect() as db:
             result = db.execute("DELETE FROM subscriptions WHERE id=? AND revision=?", (sub_id, revision))
             if result.rowcount != 1:
                 raise StaleRevision()
+            sync(None)

@@ -40,7 +40,10 @@ function target(connection:Connection){return `${connection.metadata.host||conne
 function allDetails(connection:Connection){return [target(connection),connection.metadata.destinationIP||'',appName(processKey(connection)),connection.metadata.processPath||'',`${connection.rule}${connection.rulePayload?': '+connection.rulePayload:''}`,(connection.chains||[]).join(' → '),`↓ ${bytes(connection.download)} / ↑ ${bytes(connection.upload)}`].filter(Boolean).join('\n')}
 watch(data,connections=>{const current=connections.find(connection=>connection.id===selectedId.value);if(current){snapshot.value=JSON.parse(JSON.stringify(current));detailSampleAt.value=sampledAt.value}})
 watch(()=>props.configKey,()=>{clear();paused.value=false;frozen.value=[];snapshot.value=null;selectedId.value='';dialog.value?.close()})
-watch(()=>props.active,async active=>{if(active){await nextTick();emit('ready')}},{immediate:true})
+watch(()=>props.active,async active=>{
+  if(active){await nextTick();emit('ready')}
+  else{paused.value=false;frozen.value=[];frozenAt.value=0;snapshot.value=null;selectedId.value='';dialog.value?.close()}
+},{immediate:true})
 </script>
 <template>
  <section class="connections-panel">

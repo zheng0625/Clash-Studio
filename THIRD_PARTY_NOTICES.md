@@ -8,6 +8,10 @@ Clash Studio incorporates and modifies code from [Clash Subscription Studio](htt
 
 ## Desktop, proxy and runtime components
 
+The Windows native administrator mode uses serde-saphyr 2.1.0 for bounded YAML deserialization (MIT OR Apache-2.0), https://github.com/bourumir-wyngs/serde-saphyr. New parser dependencies are pinned in src-tauri/Cargo.lock; their upstream license texts are preserved in licenses/native-helper/. The Windows and Linux source archives include this directory.
+
+The desktop runtime now links the Rust backend in src-tauri/backend. It uses serde-saphyr 2.1.0 (including the serializer), ipnet, reqwest, rusqlite, SHA-2, tempfile, tiny_http, chrono, UUID, sysinfo and platform bindings. Dependency versions are recorded in both Cargo lockfiles. License metadata and notice locations are indexed in licenses/native-backend/DEPENDENCIES.json; upstream notice texts are preserved under licenses/rust and licenses/native-helper. The SQLite source header/public-domain dedication is retained in licenses/native-backend/SQLite-source-header.txt. The source archive retains the GPL-3.0-only Python reference implementation; new desktop runtime packages do not bundle or launch Python. Editing and routing behavior is ported from the GPL-3.0-only backend described above.
+
 - Tauri 2 and its plugins: MIT OR Apache-2.0. Upstream: https://github.com/tauri-apps/tauri. Bundled notices are under licenses/rust, with the MIT text also under licenses/Tauri-MIT.txt.
 - Clash / Dreamacro and contributors: the original configuration, rule and proxy ecosystem on which the Clash-compatible ecosystem is based. Mihomo is the actual bundled core in this release.
 - Mihomo v1.19.33, unmodified official Windows and Linux amd64 compatible binaries: GPL-3.0. Upstream: https://github.com/MetaCubeX/mihomo/tree/v1.19.33. Its license is included as licenses/Mihomo-GPL-3.0.txt and the corresponding upstream source archive is provided as the release attachment mihomo-v1.19.33-source.tar.gz. The downloaded binary archive digest is recorded in bin/source.json (Windows) and bin/linux-core-source.json (Linux).

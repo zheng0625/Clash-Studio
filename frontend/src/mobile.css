@@ -178,7 +178,7 @@
 :root:where([data-mobile-tier=tablet]) .desk .page-stage.page-enter-backward{animation:page-enter-up .2s cubic-bezier(.25,.46,.35,.94)}
 @media(prefers-reduced-motion:reduce){:root:where([data-mobile-tier=compact],[data-mobile-tier=tablet]) .desk .page-stage{animation:none!important}}
 
-/* Tablet landscape: the dock becomes a floating vertical rail on the right,
+/* Tablet: the dock becomes a floating vertical rail on the right,
    grids widen, and dialogs center instead of becoming bottom sheets. */
 :root:where([data-mobile-tier=tablet]){--nav-rail-width:84px;--nav-rail-space:114px}
 :root:where([data-mobile-tier=tablet]) .desk .desk-content{padding:18px calc(var(--nav-rail-space) + var(--mobile-right)) calc(var(--mobile-bottom) + 28px) max(22px,var(--mobile-left));scroll-padding-block:16px calc(var(--mobile-bottom) + 16px)}

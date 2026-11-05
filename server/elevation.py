@@ -60,6 +60,19 @@ class Elevation:
     def ready(self):
         return self.connection is not None
 
+    def helper_command(self, pipe, parent, sid):
+        values = [pipe, self.token, str(parent), sid, str(self.data_dir.resolve())]
+        native = os.environ.get('CLASH_STUDIO_NATIVE_HELPER')
+        if native:
+            executable = Path(native)
+            if not executable.is_absolute() or not executable.is_file():
+                raise HTTPException(503, '主程序管理员入口不可用，请重新启动完整桌面程序')
+            entry = '--core-helper-compat' if os.environ.get('CLASH_STUDIO_HELPER_MODE') == 'compat' else '--core-helper'
+            return executable, subprocess.list2cmdline([entry, *values])
+        # Browser/source launches do not have a desktop executable to re-enter.
+        python = Path(sys.executable).with_name('pythonw.exe')
+        return python, subprocess.list2cmdline(['-I', '-B', str(self.home / 'run.py'), '--core-helper', *values])
+
     def ensure(self):
         with self.lock:
             if self.ready:
@@ -73,12 +86,11 @@ class Elevation:
             from multiprocessing.connection import Client
             pipe = r'\\.\pipe\ClashStudio-' + secrets.token_hex(20)
             self.token = secrets.token_hex(32)
-            python = Path(sys.executable).with_name('pythonw.exe')
-            args = subprocess.list2cmdline(['-I', '-B', str(self.home / 'run.py'), '--core-helper', pipe, self.token, str(os.getpid()), user_sid(), str(self.data_dir.resolve())])
+            executable, args = self.helper_command(pipe, os.getpid(), user_sid())
             shell = ctypes.WinDLL('shell32', use_last_error=True)
             shell.ShellExecuteW.argtypes = [wintypes.HWND, wintypes.LPCWSTR, wintypes.LPCWSTR, wintypes.LPCWSTR, wintypes.LPCWSTR, ctypes.c_int]
             shell.ShellExecuteW.restype = ctypes.c_ssize_t
-            result = shell.ShellExecuteW(None, 'runas', str(python), args, str(self.home), 0)
+            result = shell.ShellExecuteW(None, 'runas', str(executable), args, str(self.home), 0)
             if result <= 32:
                 raise HTTPException(409, '管理员授权已取消或助手未能启动，原模式保持不变')
             until = time.monotonic() + 25
@@ -110,6 +122,9 @@ class Elevation:
                     raise OSError('helper timeout')
                 result = json.loads(self.connection.recv_bytes(65536))
                 if not result.get('ok'):
+                    if isinstance(result.get('code'), str) and result['code'].startswith('HELPER_'):
+                        raise HTTPException(502, {'code': result['code'], 'message': result.get('error', '管理员助手操作失败'),
+                                                  'os_error': result.get('os_error')})
                     raise HTTPException(502, result.get('error', '管理员助手操作失败'))
                 return result
             except (OSError, EOFError, ValueError):
@@ -130,15 +145,44 @@ class Elevation:
             self.disconnect()
 
 
+def _open_process(pid):
+    # A query/synchronize handle does not require permission to terminate the
+    # elevated child. Keep status reads independent of the serialized pipe RPC.
+    import _winapi
+    return _winapi, _winapi.OpenProcess(0x1000 | 0x00100000, False, pid)
+
+
 class ElevatedProcess:
     def __init__(self, broker, pid):
         self.broker, self.pid = broker, pid
+        self._lock = threading.Lock()
+        self._native, self._handle = None, None
+        self.returncode = None
+        try:
+            self._native, self._handle = _open_process(pid)
+        except (ImportError, OSError):
+            pass  # Restricted systems retain the helper-based fallback.
 
     def poll(self):
+        with self._lock:
+            if self.returncode is not None:
+                return self.returncode
+            if self._handle is not None:
+                if self._native.WaitForSingleObject(self._handle, 0) == 258:
+                    return None
+                self.returncode = self._native.GetExitCodeProcess(self._handle)
+                self._native.CloseHandle(self._handle)
+                self._handle = None
+                return self.returncode
         try:
             return self.broker.rpc('poll', pid=self.pid)['code']
         except HTTPException:
             return -1
+
+    def __del__(self):
+        if self._handle is not None:
+            self._native.CloseHandle(self._handle)
+            self._handle = None
 
     def wait(self, timeout=None):
         start = time.monotonic()
@@ -258,6 +302,7 @@ def run_helper(home, args):
             if not secrets.compare_digest(message.get('token', ''), token):
                 break
             op = message.get('op')
+            failure_code = 'HELPER_OPERATION'
             try:
                 result = {'ok': True}
                 if op == 'start':
@@ -269,6 +314,7 @@ def run_helper(home, args):
                     candidate = (directory / name).resolve()
                     if candidate.parent != directory:
                         raise ValueError('配置文件不在本程序目录')
+                    failure_code = 'HELPER_CONFIG_READ'
                     config = parse_config(candidate.read_text(encoding='utf-8'))
                     address = config.get('external-controller', '')
                     secret = config.get('secret', '')
@@ -279,6 +325,7 @@ def run_helper(home, args):
                         raise ValueError('代理端口配置不合法')
                     if any(key in config for key in ('listeners', 'external-controller-unix', 'external-controller-pipe', 'external-controller-tls', 'external-ui', 'external-ui-url', 'external-ui-name', 'port', 'socks-port', 'redir-port', 'tproxy-port', 'iptables')):
                         raise ValueError('不允许额外控制接口')
+                    failure_code = 'HELPER_CORE_START'
                     result['pid'] = start_core(candidate, config)
                 elif op in ('poll', 'stop'):
                     if not process or process.pid != message.get('pid'):
@@ -296,8 +343,9 @@ def run_helper(home, args):
                 connection.send_bytes(json.dumps(result).encode())
                 if op == 'exit':
                     break
-            except (OSError, ValueError, subprocess.SubprocessError):
-                connection.send_bytes(json.dumps({'ok': False, 'error': '管理员助手未完成操作，请检查 data/runtime/core.log'}).encode())
+            except (OSError, ValueError, subprocess.SubprocessError) as error:
+                connection.send_bytes(json.dumps({'ok': False, 'error': '管理员助手未完成操作，请检查 data/runtime/core.log',
+                    'code':failure_code, 'os_error':getattr(error,'winerror',None)}).encode())
     except (OSError, EOFError, ValueError):
         pass
     finally:

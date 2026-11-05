@@ -12,10 +12,11 @@ import EnabledModulesCard from './EnabledModulesCard.vue'
 import CurrentConfigCard from './CurrentConfigCard.vue'
 import SubscriptionCard from './SubscriptionCard.vue'
 import GlassSelect from './GlassSelect.vue'
+import AndroidSelectMenu from './AndroidSelectMenu.vue'
 import AppDialog from './AppDialog.vue'
 import LanguageSettings from './LanguageSettings.vue'
 import { confirmDialog } from './confirm'
-import { api, lifecycle, desktopInfo, isDesktop, quitDesktop, closeDesktop } from './api'
+import { api, lifecycle, desktopInfo, isDesktop, quitDesktop, closeDesktop, openSubscriptionFolder } from './api'
 import { saveTextFile } from './android'
 import { setMobilePlatformAndroid } from './mobile-tier'
 
@@ -177,8 +178,11 @@ function androidBack(event:Event){
   if(event.defaultPrevented)return
   const cancel=document.querySelector<HTMLButtonElement>('.confirm-dialog .modal-actions button')
   if(cancel){event.preventDefault();cancel.click();return}
+  const selectMenu=document.querySelector<HTMLDialogElement>('dialog.android-select-menu[open]')
+  if(selectMenu){event.preventDefault();selectMenu.dispatchEvent(new Event('cancel',{cancelable:true}));return}
   const dialog=document.querySelector<HTMLDialogElement>('dialog[open]')
   if(dialog){event.preventDefault();if(dialog.dispatchEvent(new Event('cancel',{cancelable:true})))dialog.close();return}
+  if(isAndroid.value&&page.value==='proxies'&&proxyView.value.benchmarkOpen){event.preventDefault();proxyView.value={...proxyView.value,benchmarkOpen:false};return}
   if(isAndroid.value&&page.value==='connections'){event.preventDefault();void go(diagnosticOrigin.value);return}
   if(page.value!=='home'){event.preventDefault();void go('home')}
 }
@@ -438,7 +442,8 @@ onUnmounted(()=>{disposed=true;unlistenClose?.();unlistenTray?.();unlistenTrayUp
         <p v-if="page==='home'&&!isAndroid" class="desk-footnote">{{ t('TUN 需要管理员权限；系统级断网保护仍需单独实现。') }}</p>
 
         <template v-if="page==='subscriptions'">
-          <div class="section-toolbar"><span>{{ t("{0} 份订阅 · 数据与原项目隔离", [profiles.length]) }}</span><button class="desk-text-btn" :disabled="!!busy" @click="importProfile(true)">{{ t("载入示例配置") }}</button></div>
+          <div class="section-toolbar subscription-toolbar"><span>{{ t("{0} 份订阅", [profiles.length]) }}</span><div class="subscription-file-actions"><button v-if="isDesktop" class="desk-btn" :disabled="!!busy" @click="perform('open-subscription-folder',async()=>{await openSubscriptionFolder()})"><FolderOpen :size="15"/>{{ t('打开订阅文件夹') }}</button><button class="desk-text-btn" :disabled="!!busy" @click="importProfile(true)">{{ t("载入示例配置") }}</button></div></div>
+          <p v-if="isDesktop" class="page-caption subscription-file-hint">{{ t('已发布订阅自动保存为 YAML；导入、刷新和发布后同步更新。文件修改需重新导入。') }}</p>
           <div class="profile-grid"><SubscriptionCard v-for="p in profiles" :key="p.id" :p="p" :compact="isAndroid" :selected="selected" :busy="busy" :date="date" @choose="choose" @refresh="refreshProfile" @delete="deleteProfile"/><button class="add-profile" @click="importOpen=true"><Plus :size="26"/><strong>{{ t(isAndroid?"添加订阅":"导入新的订阅") }}</strong><span>{{ t(isAndroid?"链接、文件或二维码":"URL 或 YAML 文件") }}</span></button></div>
         </template>
 
@@ -452,7 +457,7 @@ onUnmounted(()=>{disposed=true;unlistenClose?.();unlistenTray?.();unlistenTrayUp
         <template v-if="page==='proxies'">
           <div class="section-toolbar"><label class="inline-select">{{ t("查看订阅") }}<select :aria-label="t('查看订阅')" :value="selected" @change="choose(($event.target as HTMLSelectElement).value)"><option v-for="p in profiles" :key="p.id" :value="p.id">{{ p.title }}</option></select></label><button class="desk-text-btn" :aria-label="t('刷新节点列表')" :title="t('刷新节点列表')" :disabled="!!busy" @click="perform('catalog',()=>loadCatalog(true))"><RefreshCw :size="13"/>{{ t("刷新节点列表") }}</button></div>
           <div v-if="!selected" class="desk-card desk-empty"><Globe2 :size="38"/><h3>{{ t("导入订阅后即可查看节点和测速") }}</h3><button class="desk-btn primary" @click="go('subscriptions')">{{ t("前往订阅页") }}</button></div>
-          <ProxyPanel :benchmark-available="!nativeCoreUnavailable" v-else :view-state="proxyView" @view-state="proxyView=$event" @ready="restoreScroll" :proxies="proxyCatalog.proxies" :busy="!!busy" :pending="pendingSelections" :session-key="proxyCatalog.key" :profile-id="selected" :profile-revision="proxyCatalog.profile_revision" :workspace-revision="proxyCatalog.workspace_revision" :live="proxyCatalog.live" :has-providers="proxyCatalog.has_providers" @select="selectProxy" @notice="notify" @refresh="loadCatalog(true)"/>
+          <ProxyPanel :compact-only="isAndroid" :benchmark-available="!nativeCoreUnavailable" v-else :view-state="proxyView" @view-state="proxyView=$event" @ready="restoreScroll" :proxies="proxyCatalog.proxies" :busy="!!busy" :pending="pendingSelections" :session-key="proxyCatalog.key" :profile-id="selected" :profile-revision="proxyCatalog.profile_revision" :workspace-revision="proxyCatalog.workspace_revision" :live="proxyCatalog.live" :has-providers="proxyCatalog.has_providers" @select="selectProxy" @notice="notify" @refresh="loadCatalog(true)"/>
         </template>
 
         <div v-if="isAndroid&&page==='connections'" class="diagnostic-back"><button class="desk-text-btn" @click="go('settings')">{{ t('返回设置与诊断') }}</button></div>
@@ -479,6 +484,7 @@ onUnmounted(()=>{disposed=true;unlistenClose?.();unlistenTray?.();unlistenTrayUp
       </main>
     </div>
 
+    <AndroidSelectMenu v-if="isAndroid"/>
     <nav class="mobile-navigation" :aria-label="t('主导航')" :style="{'--nav-index':mobileNavIndex,'--nav-count':mobileNav.length}">
       <span class="mobile-nav-thumb" aria-hidden="true"></span>
       <button v-for="item in mobileNav" :key="item.id" type="button" :class="{active:mobileSection===item.id}" :aria-current="mobileSection===item.id?'page':undefined" @click="go(item.id)"><span class="mobile-nav-icon"><component :is="item.icon" :size="22" :stroke-width="mobileSection===item.id?2.3:1.8"/></span><span>{{ item.id==='settings'?t('设置'):item.label }}</span></button>

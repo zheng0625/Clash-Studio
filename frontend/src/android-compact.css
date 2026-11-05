@@ -97,3 +97,168 @@
 /* Latest 393 × 873 workshop adjustments, adopted for the device test build. */
 :root .desk[data-client-platform=android][data-ui-page=home] .kernel-launch-card{width:100%;min-height:182px}
 :root .desk[data-client-platform=android][data-ui-page=routing] .page-stage{position:relative;left:7px;top:0}
+
+/* Android handoff: keep touch targets and natural flow, with phone/tablet
+   defaults independent of the desktop's minimum-window layout. */
+:root .desk[data-client-platform=android][data-ui-page] .page-stage,
+:root .desk[data-client-platform=android][data-ui-page=home] .page-stage>:is(.desk-page-heading,.home-masonry){left:0}
+:root .desk[data-client-platform=android][data-ui-page=proxies] :is(.section-toolbar,.proxy-tools,.group-fold-toolbar,.proxy-group){top:auto}
+:root .desk[data-client-platform=android][data-ui-page=proxies] .desk-page-heading{margin-bottom:8px}
+:root .desk[data-client-platform=android][data-ui-page=proxies] .section-toolbar{margin:0 0 8px;gap:8px}
+:root .desk[data-client-platform=android][data-ui-page] .proxy-tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+:root .desk[data-client-platform=android][data-ui-page] .proxy-tools .node-search{flex:1 1 180px;min-width:0}
+:root .desk[data-client-platform=android][data-ui-page] .proxy-tools select{flex:1 1 108px;min-width:108px}
+:root .desk[data-client-platform=android][data-ui-page] .proxy-tools :is(input,select,.desk-btn){min-height:44px}
+:root .desk[data-client-platform=android][data-ui-page] .group-fold-toolbar{flex-wrap:wrap;gap:6px;margin:0 0 8px}
+:root .desk[data-client-platform=android][data-ui-page] .group-fold-toolbar :is(button,.desk-text-btn){min-height:44px}
+:root .desk[data-client-platform=android][data-ui-page] .desktop-benchmark-toggle{display:none}
+:root .desk[data-client-platform=android][data-ui-page] .proxy-group{padding:10px;margin:0 0 8px}
+:root .desk[data-client-platform=android][data-ui-page] .proxy-group .section-head{gap:8px;align-items:center;margin-bottom:6px}
+:root .desk[data-client-platform=android][data-ui-page] .group-fold-toggle{min-width:0;min-height:44px;flex:1}
+:root .desk[data-client-platform=android][data-ui-page] .group-fold-toggle>span{min-width:0}
+:root .desk[data-client-platform=android][data-ui-page] .group-fold-toggle strong{font-size:15px;overflow-wrap:anywhere}
+:root .desk[data-client-platform=android][data-ui-page] .group-fold-toggle small{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:12px}
+:root .desk[data-client-platform=android][data-ui-page] .group-current{overflow-wrap:anywhere}
+:root .desk[data-client-platform=android][data-ui-page] .group-actions .desk-btn{min-height:44px;padding:6px 8px;font-size:12px}
+:root .desk[data-client-platform=android][data-ui-page] .node-grid{grid-template-columns:minmax(0,1fr);gap:8px}
+:root .desk[data-client-platform=android][data-ui-page] .proxy-node-card{display:flex;flex-direction:column;min-width:0;min-height:0;border-radius:7px;border-width:1px;box-shadow:none}
+:root .desk[data-client-platform=android][data-ui-page] .proxy-node-card.picked{box-shadow:inset 3px 0 0 var(--client-accent)}
+:root .desk[data-client-platform=android][data-ui-page] .node-choice{min-height:44px;padding:8px 10px;gap:8px}
+:root .desk[data-client-platform=android][data-ui-page] .node-choice>span{min-width:0;flex:1}
+:root .desk[data-client-platform=android][data-ui-page] .node-choice strong{display:block;font-size:13px;font-weight:500;line-height:1.45;white-space:normal;overflow:visible;overflow-wrap:anywhere;-webkit-line-clamp:unset}
+:root .desk[data-client-platform=android][data-ui-page] .node-choice>svg{flex-shrink:0}
+:root .desk[data-client-platform=android][data-ui-page] .node-measure-row{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;max-width:none;min-height:44px;padding:0 10px;font-size:12px;border:0}
+:root .desk[data-client-platform=android][data-ui-page] .node-type{min-width:0;color:var(--client-secondary);overflow-wrap:anywhere}
+:root .desk[data-client-platform=android][data-ui-page] .node-measure-row :is(.node-delay,.desk-text-btn){min-height:44px;flex-shrink:0;padding:6px;font-size:12px}
+:root .desk[data-client-platform=android][data-ui-page] .compact-nodes .node-grid{gap:6px}
+:root .desk[data-client-platform=android][data-ui-page] .compact-nodes .proxy-node-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch}
+:root .desk[data-client-platform=android][data-ui-page] .compact-nodes .node-choice{min-height:48px;padding:6px 10px}
+:root .desk[data-client-platform=android][data-ui-page] .compact-nodes .node-choice strong{font-size:13px;line-height:18px}
+:root .desk[data-client-platform=android][data-ui-page] .compact-nodes .node-measure-row{min-height:48px;max-width:130px;padding:0 6px 0 0;gap:4px;align-items:center}
+/* Preserve the selected card tint behind the compact measurement controls. */
+:root .desk[data-client-platform=android][data-ui-page] .compact-nodes .proxy-node-card.picked :is(.node-measure-row,.node-delay){background:transparent}
+:root .desk[data-client-platform=android][data-ui-page] .compact-nodes .node-type{display:none}
+:root .desk[data-client-platform=android][data-ui-page] .compact-nodes .delay-time{font-size:11px}
+:root .desk[data-client-platform=android][data-ui-page] .group-pagination{flex-wrap:wrap;gap:8px}
+:root .desk[data-client-platform=android][data-ui-page] .group-pagination button{min-height:44px}
+:root .desk[data-client-platform=android][data-ui-page] .delay-toolbar:not(.benchmark-open){display:none}
+:root .desk[data-client-platform=android][data-ui-page] .delay-toolbar.benchmark-open{display:flex;flex-direction:column;gap:8px;padding:10px;margin:0 0 8px;scroll-margin-block:12px}
+:root .desk[data-client-platform=android][data-ui-page] .delay-toolbar>div:first-child{display:none}
+:root .desk[data-client-platform=android][data-ui-page] .delay-controls{display:flex;flex-flow:row wrap;align-items:center;gap:8px;width:100%;min-width:0}
+:root .desk[data-client-platform=android][data-ui-page] .delay-controls>label{display:flex;flex:1 1 220px;flex-direction:column;align-items:stretch;min-width:0;gap:4px;font-size:12px}
+:root .desk[data-client-platform=android][data-ui-page] .delay-controls :is(select,button){min-height:44px;max-width:100%}
+:root .desk[data-client-platform=android][data-ui-page] .delay-progress{width:100%}
+:root .desk[data-client-platform=android][data-ui-page] .benchmark-help{font-size:12px;color:var(--client-secondary);margin-block:8px}
+:root .desk[data-client-platform=android][data-ui-page] .benchmark-help summary{min-height:44px;align-content:center;cursor:pointer}
+:root .desk[data-client-platform=android][data-ui-page] .settings-finder{padding:10px;margin-bottom:10px}
+:root .desk[data-client-platform=android][data-ui-page] .settings-finder nav{gap:6px;margin-top:6px}
+:root .desk[data-client-platform=android][data-ui-page] .settings-finder :is(input,button){min-height:44px}
+:root .desk[data-client-platform=android][data-ui-page] :is(.home-masonry,.settings-layout-grid,.profile-grid){grid-template-columns:minmax(0,1fr);gap:12px}
+:root .desk[data-client-platform=android][data-ui-page] :is(.profile-card,.add-profile){width:100%}
+:root[data-mobile-tier=tablet] .desk[data-client-platform=android][data-ui-page] :is(.home-masonry,.settings-layout-grid,.profile-grid,.node-grid){grid-template-columns:repeat(2,minmax(0,1fr))}
+:root[data-mobile-tier=tablet] .desk[data-client-platform=android][data-ui-page] .desk-content{padding:18px calc(var(--nav-rail-space) + var(--mobile-right)) calc(var(--mobile-bottom) + 28px) max(22px,var(--mobile-left))}
+:root[data-mobile-tier=tablet] .desk[data-client-platform=android][data-ui-page=proxies] .desk-content{padding-bottom:calc(var(--mobile-bottom) + 96px)}
+:root .desk[data-client-platform=android][data-ui-page] .settings-layout-grid.single-settings-column{grid-template-columns:minmax(0,1fr)}
+@media(max-height:500px) and (min-aspect-ratio:1.4){
+ :root[data-mobile-tier=compact] .desk[data-client-platform=android][data-ui-page] .desk-content{padding-top:8px;padding-right:104px;padding-bottom:16px}
+}
+
+/* Keep the three traffic readings on one row, including the diagnostic action. */
+:root .desk[data-client-platform=android][data-ui-page] .bandwidth-card{padding:10px;height:auto;min-height:0;container-type:inline-size}
+:root .desk[data-client-platform=android][data-ui-page] .bandwidth-card .network-card-heading{margin-bottom:0;gap:8px}
+:root .desk[data-client-platform=android][data-ui-page] .bandwidth-card h2{font-size:15px;margin:0}
+:root .desk[data-client-platform=android][data-ui-page] .bandwidth-readings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:start;margin:4px 0 0;padding:0}
+:root .desk[data-client-platform=android][data-ui-page] .bandwidth-readings>div{display:grid;grid-template-rows:auto 32px;gap:0;min-width:0;align-items:center}
+:root .desk[data-client-platform=android][data-ui-page] .bandwidth-readings .connections-reading{grid-column:auto;margin:0;padding:0;border:0}
+:root .desk[data-client-platform=android][data-ui-page] .bandwidth-readings>div>span{display:flex;align-items:center;gap:3px;min-height:20px;margin:0;font-size:12px;line-height:20px;white-space:nowrap}
+:root .desk[data-client-platform=android][data-ui-page] .bandwidth-readings>div>span svg{width:12px;height:12px;flex-shrink:0}
+:root .desk[data-client-platform=android][data-ui-page] .bandwidth-readings strong{display:flex;align-items:center;min-height:32px;margin:0;font-size:clamp(13px,4.5cqw,19px);line-height:24px;font-weight:600;letter-spacing:-.3px;overflow-wrap:anywhere}
+:root .desk[data-client-platform=android][data-ui-page] .bandwidth-readings .connections-reading strong{font-size:clamp(13px,4.5cqw,19px)}
+:root[lang=en] .desk[data-client-platform=android][data-ui-page] .bandwidth-readings>div>span{min-height:36px;line-height:18px;white-space:normal}
+:root .desk[data-client-platform=android][data-ui-page] .bandwidth-readings strong small{font-size:11px;line-height:24px;align-self:center;margin-left:3px}
+:root .desk[data-client-platform=android][data-ui-page] .network-count-button{display:flex;align-items:center;justify-content:flex-start;width:100%;height:44px;min-height:44px;margin:-6px 0;padding:0}
+:root .desk[data-client-platform=android][data-ui-page] .bandwidth-card .session-traffic{padding-top:4px;margin:2px 0 0;gap:4px 8px;align-items:center;font-size:12px}
+:root .desk[data-client-platform=android][data-ui-page] .bandwidth-card .session-traffic>div{flex-wrap:wrap;gap:4px 8px}
+:root .desk[data-client-platform=android][data-ui-page] .bandwidth-card .session-traffic>div>span{margin:0;font-size:11px}
+:root .desk[data-client-platform=android][data-ui-page] .bandwidth-card .session-traffic strong{font-size:15px}
+:root .desk[data-client-platform=android][data-ui-page] .bandwidth-card .session-traffic>span{display:flex;flex-wrap:wrap;gap:0 8px;font-size:11px;line-height:18px}
+:root .desk[data-client-platform=android][data-ui-page] .bandwidth-card .session-traffic>span br{display:none}
+:root .desk[data-client-platform=android][data-ui-page] .bandwidth-card .network-expanded{margin-top:0;font-size:11px}
+:root .desk[data-client-platform=android][data-ui-page] .bandwidth-card .network-expanded summary{min-height:28px;line-height:20px;padding-block:4px;align-content:center}
+
+/* ConfirmDialog mounts under body, outside .desk. Do not size it as a settings sheet. */
+:root:has(.desk[data-client-platform=android][data-ui-page=subscriptions]) .app-dialog.confirm-dialog{inset:0;width:min(340px,calc(100vw - 32px));max-width:340px;height:fit-content;min-height:0;max-height:calc(100dvh - var(--mobile-top,0px) - var(--mobile-bottom,0px) - 32px);margin:auto;padding:0;border-radius:16px}
+:root:has(.desk[data-client-platform=android][data-ui-page=subscriptions]) .confirm-dialog .app-dialog-heading{padding:12px 14px 4px;min-height:0;border:0;gap:6px}
+:root:has(.desk[data-client-platform=android][data-ui-page=subscriptions]) .confirm-dialog .app-dialog-heading h2{font-size:16px;line-height:22px;margin:0 0 4px}
+:root:has(.desk[data-client-platform=android][data-ui-page=subscriptions]) .confirm-dialog .app-dialog-heading p{font-size:13px;line-height:20px;margin:0;overflow-wrap:anywhere}
+:root:has(.desk[data-client-platform=android][data-ui-page=subscriptions]) .confirm-dialog .app-dialog-heading>div{max-height:calc(100dvh - var(--mobile-top,0px) - var(--mobile-bottom,0px) - 152px);overflow:auto}
+:root:has(.desk[data-client-platform=android][data-ui-page=subscriptions]) .confirm-dialog .app-dialog-footer{padding:10px 14px 12px;border:0}
+:root:has(.desk[data-client-platform=android][data-ui-page=subscriptions]) .confirm-dialog .modal-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;margin:0;padding:0;border:0}
+:root:has(.desk[data-client-platform=android][data-ui-page=subscriptions]) .confirm-dialog .modal-actions button{min-height:44px;padding:6px 10px;font-size:13px}
+
+/* The appearance stack owns its gaps; the soft-background card adds no margin. */
+:root .desk[data-client-platform=android][data-ui-page] .appearance-entries>.desk-card{margin:0}
+.photo-window-preview.photo-mobile-preview{width:min(100%,240px);min-height:0;max-width:none;font-size:10px;border-radius:16px}
+.photo-window-preview.photo-mobile-preview>.photo-mobile-main{margin:0;padding:24px 10px 68px;height:100%;overflow:hidden;box-sizing:border-box}
+.photo-mobile-main>strong{font-size:15px}
+.photo-mobile-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:10px}
+.photo-window-preview .photo-mobile-cards article{margin:0;padding:10px;border:1px solid color-mix(in srgb,var(--photo-text) 12%,transparent);border-radius:9px}
+.photo-mobile-cards article>strong{font-size:10px}
+.photo-window-preview .photo-mobile-modes{display:flex;gap:3px;margin:10px 0;padding:3px;border:1px solid color-mix(in srgb,var(--photo-text) 12%,transparent);border-radius:6px}
+.photo-mobile-modes>span{flex:1;text-align:center;font-size:9px;padding:4px 0}
+.photo-mobile-modes>span:first-child{background:color-mix(in srgb,var(--photo-accent) 15%,transparent);border-radius:4px}
+.photo-mobile-connect{display:block;padding:5px 8px;border-radius:5px;background:var(--photo-accent);color:var(--photo-surface);text-align:center;font-size:9px}
+.photo-window-preview .photo-mobile-readings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:8px}
+.photo-mobile-readings>span{font-size:7px;min-width:0;overflow-wrap:anywhere}
+.photo-mobile-readings b{display:block;margin-top:5px;font-size:9px;white-space:nowrap}
+.photo-mobile-nav{position:absolute;bottom:12px;left:8px;right:8px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:5px;border-radius:15px;background:color-mix(in srgb,var(--photo-surface) var(--photo-panel),transparent);border:1px solid color-mix(in srgb,var(--photo-text) 12%,transparent);backdrop-filter:blur(8px)}
+.photo-mobile-nav>span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 0;min-width:0;border-radius:10px}
+.photo-mobile-nav>span.selected{background:color-mix(in srgb,var(--photo-accent) 14%,transparent);color:var(--photo-accent)}
+.photo-mobile-nav svg{width:13px;height:13px}
+.photo-mobile-nav small{font-size:7px;line-height:1.2;overflow-wrap:anywhere}
+.photo-window-preview.photo-tablet-preview{width:min(100%,420px)}
+.photo-window-preview.photo-rail-preview>.photo-mobile-main{padding:14px 56px 14px 10px}
+.photo-tablet-preview .photo-mobile-cards{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.photo-rail-preview .photo-mobile-nav{left:auto;right:8px;top:50%;bottom:auto;transform:translateY(-50%);width:40px;max-height:calc(100% - 16px);grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(5,minmax(0,1fr));padding:4px}
+.photo-rail-preview:not(.photo-tablet-preview) .photo-mobile-nav>span{padding:0;gap:1px}
+.photo-rail-preview:not(.photo-tablet-preview) .photo-mobile-nav svg{width:9px;height:9px;flex-shrink:0}
+.photo-rail-preview:not(.photo-tablet-preview) .photo-mobile-nav small{font-size:6px}
+
+/* Single-choice selects keep their native form/Vue bindings, while Android
+   uses a themed top-layer menu instead of WebView's system-colored picker. */
+.android-select-menu{position:fixed;inset:0;margin:auto;width:min(360px,calc(100vw - 32px));height:fit-content;max-height:calc(100dvh - var(--mobile-top,0px) - var(--mobile-bottom,0px) - 32px);padding:0;overflow:hidden;border:1px solid var(--client-border);border-radius:18px;background:var(--client-surface);color:var(--client-text);box-shadow:0 18px 60px #0005;font-family:inherit}
+.android-select-menu[open]{display:flex;flex-direction:column}
+.android-select-menu::backdrop{background:color-mix(in srgb,var(--client-background) 45%,#0005);backdrop-filter:blur(5px)}
+.android-select-menu>header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 8px 16px;border-bottom:1px solid var(--client-border);flex-shrink:0}
+.android-select-menu h2{font-size:15px;line-height:22px;font-weight:600;margin:0;color:var(--client-text);overflow-wrap:anywhere}
+.android-select-close{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:transparent;color:var(--client-secondary)}
+.android-select-search{display:flex;align-items:center;gap:8px;margin:10px 12px 4px;padding:0 10px;min-height:44px;flex-shrink:0;border:1px solid var(--client-border);border-radius:10px;background:var(--client-background);color:var(--client-secondary)}
+.android-select-search input{width:100%;min-width:0;min-height:44px;padding:6px 0;border:0;outline:none;background:transparent;color:var(--client-text);font:inherit;font-size:16px}
+.android-select-options{overflow:auto;overscroll-behavior:contain;min-height:0;max-height:min(360px,55dvh);padding:6px;scroll-padding:6px;touch-action:pan-y}
+.android-select-options>button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:10px 12px;border:0;border-radius:10px;background:transparent;color:var(--client-text);font:inherit;font-size:14px;line-height:22px;text-align:left}
+.android-select-options>button>span{min-width:0;overflow-wrap:anywhere}
+.android-select-options small{display:block;color:var(--client-secondary);font-size:11px;line-height:16px}
+.android-select-options>button>svg{flex-shrink:0;color:var(--client-accent)}
+.android-select-options>button[aria-selected=true]{background:color-mix(in srgb,var(--client-accent) 13%,var(--client-surface));box-shadow:inset 3px 0 var(--client-accent)}
+.android-select-options>button:disabled{opacity:.45}
+.android-select-options>button:hover:not(:disabled),.android-select-close:hover{background:var(--client-selected)}
+.android-select-menu button:focus-visible{outline:2px solid var(--client-accent);outline-offset:-2px}
+.android-select-options>p{padding:12px;font-size:13px;color:var(--client-secondary)}
+
+/* Composite search fields have one themed surface and one focus boundary.
+   The inner input must never paint a second rectangle around its text area. */
+:root .desk[data-client-platform=android] .desk-search,
+:root .android-select-menu .android-select-search{box-sizing:border-box;min-height:46px;border:1px solid var(--client-border);border-radius:12px;background:var(--client-surface);color:var(--client-secondary);box-shadow:none;outline:none;transition:border-color .15s,box-shadow .15s}
+:root .desk[data-client-platform=android] .desk-search>svg,
+:root .android-select-menu .android-select-search>svg{flex-shrink:0}
+:root .desk[data-client-platform=android] .desk-search:focus-within,
+:root .android-select-menu .android-select-search:focus-within{border-color:var(--client-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--client-accent) 18%,transparent)}
+:root .desk[data-client-platform=android] .desk-search input,
+:root .desk[data-client-platform=android] .desk-search input:is(:focus,:focus-visible),
+:root .android-select-menu .android-select-search input,
+:root .android-select-menu .android-select-search input:is(:focus,:focus-visible){box-sizing:border-box;flex:1;min-width:0;width:100%;min-height:44px;margin:0;padding:6px 0;border:0;border-radius:0;outline:none;outline-offset:0;box-shadow:none;background:transparent;background-image:none;color:var(--client-text);caret-color:var(--client-accent);line-height:22px;-webkit-appearance:none;appearance:none}
+:root .desk[data-client-platform=android] .desk-search input::placeholder,
+:root .android-select-menu .android-select-search input::placeholder{color:var(--client-secondary);opacity:1}
+@media(prefers-reduced-motion:reduce){
+ :root .desk[data-client-platform=android] .desk-search,:root .android-select-menu .android-select-search{transition:none}
+}

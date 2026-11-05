@@ -2,7 +2,7 @@
 <h1 align="center">Clash Studio</h1>
 <p align="center">项目维护与代码贡献：<a href="https://github.com/zheng0625">zheng0625</a></p>
 <p align="center">定义新时代 Clash 客户端，让流量分配更精准，让日常使用更舒适。</p>
-<p align="center"><a href="https://github.com/zheng0625/Clash-Studio/releases/tag/v1.3">下载 Windows / Linux / Android 版</a> · <a href="README.en.md">English</a> · <a href="docs/project-statement.md">项目声明</a> · <a href="CHANGELOG.md">更新日志</a> · <a href="LICENSE">GPL-3.0</a></p>
+<p align="center"><a href="https://github.com/zheng0625/Clash-Studio/releases/tag/v1.4">下载 Windows / Linux / Android 版</a> · <a href="README.en.md">English</a> · <a href="docs/project-statement.md">项目声明</a> · <a href="CHANGELOG.md">更新日志</a> · <a href="LICENSE">GPL-3.0</a></p>
 
 **Clash Studio 是一款以可视化订阅编辑、模块化管理和精准分流为核心，兼顾界面设计与日常操作体验的 Windows / Linux Mihomo 桌面客户端。**
 
@@ -77,20 +77,26 @@
 | 网络概况 | 实时速率、累计接管流量、活跃连接、公网 IP 与近似归属地 |
 | Clash 设置 | 代理端口、局域网连接与可选认证、IPv6、DNS 覆写、GeoData 更新 |
 
+Windows 桌面源码的管理员助手已整合进同一个 `ClashStudio.exe`：按需通过 UAC 启动无窗口后台模式，主界面保持普通权限；后台仅托管内核，不创建 WebView、不启动 Python。后台仍是独立进程，使用会话密钥与当前用户受限管道通信，主服务退出或连接断开时清理内核。桌面本地服务也已移植为 Rust，通过同一 EXE 的 `--native-backend` 内部入口运行；旧 Python 实现保留作差分验证参考。发行与实机验证范围见 1.4 更新日志。
+
 ## 下载与使用
 
-当前版本：**1.3**（程序版本 `1.3.0`），整合最新桌面与安卓 UI、订阅自适应、规则分页、品牌图标和内存管理修正，并保留 TUN 严格模式和 DNS 防泄漏。构建与验证范围见 [更新日志](CHANGELOG.md)。
+1.4 已将桌面运行时全面迁移到 Rust：订阅、SQLite、配置合成、内核控制、测速、监控、GeoData、LAN 共享及平台网络接管均由原生后端处理，保留现有 API 和数据格式；新打包流程不再携带 Python 运行时，也不提供 Python 管理员兼容模式。构建、迁移与实测边界见 [迁移说明](docs/rust-backend-migration.md)。用户已确认 Linux、Windows、Android 功能与界面通过实机测试。
+
+当前桌面源码会将已发布订阅保存为数据目录中的 `subscriptions/<订阅ID>.yaml`，导入、刷新、发布编辑或恢复历史时自动同步；既有订阅在升级启动时补齐缺失文件。订阅页可直接打开该文件夹。便携版的数据目录为程序旁的 `data/`，Windows 安装版为 `%LOCALAPPDATA%\ClashStudio`。YAML 是软件管理的已发布副本，手动修改后需重新导入；完整备份应退出软件后复制整个数据目录，以同时保留原始订阅、编辑记录、历史和方案设置。
+
+当前版本：**1.4**（程序版本 `1.4.0`），整合 Rust 原生桌面后端、Linux PSS 内存统计、桌面紧凑布局与安卓主题菜单、搜索和背景预览优化，并保留 TUN 严格模式和 DNS 防泄漏。构建与验证范围见 [更新日志](CHANGELOG.md)。
 
 | 平台 / 形式 | 下载 | 数据目录 |
 | --- | --- | --- |
-| Windows x64 便携版 | [ZIP](https://github.com/zheng0625/Clash-Studio/releases/download/v1.3/ClashStudio-1.3-portable-windows-x64.zip) | 程序旁 `data/` |
-| Windows x64 安装版 | [EXE 安装包](https://github.com/zheng0625/Clash-Studio/releases/download/v1.3/ClashStudio-1.3-setup-windows-x64.exe) | `%LOCALAPPDATA%\ClashStudio` |
-| Android arm64-v8a | [APK](https://github.com/zheng0625/Clash-Studio/releases/download/v1.3/ClashStudio-1.3-android-arm64-v8a.apk) | 应用私有目录；旧调试版需先导出配置并卸载 |
-| Linux x64 | [tar.gz](https://github.com/zheng0625/Clash-Studio/releases/download/v1.3/ClashStudio-1.3-linux-x64.tar.gz) | 程序旁 `data/`，可用 `--data-dir` 指定 |
+| Windows x64 便携版 | [ZIP](https://github.com/zheng0625/Clash-Studio/releases/download/v1.4/ClashStudio-1.4-portable-windows-x64.zip) | 程序旁 `data/` |
+| Windows x64 安装版 | [EXE 安装包](https://github.com/zheng0625/Clash-Studio/releases/download/v1.4/ClashStudio-1.4-setup-windows-x64.exe) | `%LOCALAPPDATA%\ClashStudio` |
+| Android arm64-v8a | [APK](https://github.com/zheng0625/Clash-Studio/releases/download/v1.4/ClashStudio-1.4-android-arm64-v8a.apk) | 应用私有目录；旧调试版需先导出配置并卸载 |
+| Linux x64 | [tar.gz](https://github.com/zheng0625/Clash-Studio/releases/download/v1.4/ClashStudio-1.4-linux-x64.tar.gz) | 程序旁 `data/`，可用 `--data-dir` 指定 |
 
 Windows 便携版完整解压后运行 `ClashStudio.exe`；安装版运行 EXE 安装包。Linux 完整解压后执行 `./Start.sh`，依赖、TUN 授权与自启说明见 [Linux 使用指南](docs/linux-preview.md)。Linux 包采用 Ubuntu 22.04 x64 构建基线。
 
-内置 Python、Mihomo v1.19.33 和四项基础规则数据库，Windows 另含 Wintun。Windows 需系统已有 [WebView2 Runtime](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution)；Linux 需桌面 GTK / WebKit 动态库。无需安装 Python、Node 或 Rust。订阅额外引用的远程 Provider / 规则集仍需联网获取。本软件不提供代理服务或可用订阅。
+1.4 桌面包内置 Rust 原生后端、Mihomo v1.19.33 和四项基础规则数据库，不再携带 Python 解释器，Windows 另含 Wintun。Windows 需系统已有 [WebView2 Runtime](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution)；Linux 需桌面 GTK / WebKit 动态库。无需安装 Python、Node 或 Rust。订阅额外引用的远程 Provider / 规则集仍需联网获取。本软件不提供代理服务或可用订阅。
 
 首次使用：导入订阅 → 在配置工作台编辑并保存发布 → 组合分流模块 → 选择节点和接管模式 → 启动内核，在连接页核对结果。登录自启只启动桌面应用，不自动开启订阅内核。
 
@@ -98,14 +104,17 @@ Windows 便携版完整解压后运行 `ClashStudio.exe`；安装版运行 EXE �
 
 ## 开发与项目结构
 
+本地项目已分离至 `D:\codex\clashstudio`，目录、环境、启动和交接状态见 [交接说明](交接说明.md)。
+
 组件独立调试：在 `frontend` 目录运行 `pnpm dev:components`，打开组件工坊，逐块切换状态、调整预览宽度并记录验收。详见 [组件工坊说明](docs/component-workshop.md)。
 
-技术栈：**Tauri 2 / Rust + Vue 3 / TypeScript / Vite + Python 本地配置服务 + Mihomo**。
+当前源码技术栈：**Tauri 2 / Rust 原生本地服务 + Vue 3 / TypeScript / Vite + Mihomo**。Python 仅用于开发回归、构建脚本与旧实现对照。
 
 ```text
 frontend/       桌面界面、可视化编辑器与语言资源
 src-tauri/      原生窗口、IPC、桌面集成与生命周期
-server/         配置合成、模块分流、内核运行与平台集成
+src-tauri/backend/  Rust 本地服务、存储、配置与内核控制
+server/         旧 Python 后端，保留兼容性对照与回归参考
 vendor/app/     Clash Subscription Studio 后端源码快照
 tests/          配置、节点选择、运行与平台测试
 scripts/        构建、打包与验证工具

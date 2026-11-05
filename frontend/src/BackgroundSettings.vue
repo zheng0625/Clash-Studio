@@ -2,10 +2,12 @@
 import { t, message, locale } from './i18n'
 
 import { computed, onUnmounted, ref } from 'vue'
-import { ImagePlus, Trash2, Save, RotateCcw, Crop as CropIcon } from 'lucide-vue-next'
+import { ImagePlus, Trash2, Save, RotateCcw, Crop as CropIcon, LayoutDashboard, Globe2, FolderOpen, GitBranch, Settings2 } from 'lucide-vue-next'
 import SettingsDialog from './SettingsDialog.vue'
+import DesktopBackgroundPreview from './DesktopBackgroundPreview.vue'
 import { backgroundState, readBackground, preparePhoto, photoInfo, saveBackground, clearBackground, type Wallpaper } from './background'
-import { currentTheme, lightTheme, darkTheme, readableCoverage, secondaryColor } from './theme'
+import { currentTheme, effectiveTheme, lightTheme, darkTheme, readableCoverage, secondaryColor } from './theme'
+const props=defineProps<{android?:boolean}>()
 const emit=defineEmits<{notice:[message:string,error?:boolean]}>()
 const dialog=ref<InstanceType<typeof SettingsDialog>|null>(null),stage=ref<HTMLElement|null>(null)
 const source=ref<Blob|null>(null),sourceUrl=ref(''),name=ref(''),size=ref({width:1,height:1,dark:false})
@@ -15,8 +17,20 @@ const aspect=computed(()=>ratio.value==='source'?size.value.width/size.value.hei
 const geometry=computed(()=>{const scale=Math.max(1/size.value.width,1/(aspect.value*size.value.height))*zoom.value;return {width:size.value.width*scale,height:size.value.height*scale}})
 const crop=computed(()=>{const width=1/geometry.value.width,height=1/(aspect.value*geometry.value.height);const x=Math.max(width/2,Math.min(1-width/2,cx.value)),y=Math.max(height/2,Math.min(1-height/2,cy.value));return {x:Math.max(0,x-width/2),y:Math.max(0,y-height/2),width:Math.min(1,width),height:Math.min(1,height)}})
 const imageStyle=computed(()=>({width:`${100/crop.value.width}%`,height:`${100/crop.value.height}%`,left:`${-crop.value.x/crop.value.width*100}%`,top:`${-crop.value.y/crop.value.height*100}%`}))
-const palette=computed(()=>adapt.value?{...(size.value.dark?darkTheme:lightTheme),accent:currentTheme.value.accent}:currentTheme.value)
-const previewStyle=computed(()=>({'--photo-surface':palette.value.surface,'--photo-text':palette.value.text,'--photo-side':palette.value.sidebar,'--photo-side-text':palette.value.sidebarText,'--photo-accent':palette.value.accent,'--photo-bg':palette.value.background,'--photo-panel':Math.max(readableCoverage(palette.value.surface,palette.value.text,panel.value),readableCoverage(palette.value.surface,secondaryColor(palette.value,adapt.value),panel.value))+'%','--photo-chrome':readableCoverage(palette.value.sidebar,palette.value.sidebarText,Math.max(80,panel.value-8))+'%','--photo-shade':shade.value+'%','--photo-blur':blur.value+'px',aspectRatio:String(aspect.value)}))
+const previewTablet=ref(false)
+const previewRail=ref(false)
+const previewAspect=computed(()=>props.android?windowRatio.value:aspect.value)
+// Match background-size:cover after applying the selected crop, without
+// changing the crop editor or saving an extra intermediate image.
+const previewImageStyle=computed(()=>{
+  if(!props.android)return imageStyle.value
+  const frame={...crop.value}
+  if(aspect.value>previewAspect.value){const width=frame.width*previewAspect.value/aspect.value;frame.x+=(frame.width-width)/2;frame.width=width}
+  else{const height=frame.height*aspect.value/previewAspect.value;frame.y+=(frame.height-height)/2;frame.height=height}
+  return {width:`${100/frame.width}%`,height:`${100/frame.height}%`,left:`${-frame.x/frame.width*100}%`,top:`${-frame.y/frame.height*100}%`}
+})
+const palette=computed(()=>adapt.value?{...(size.value.dark?darkTheme:lightTheme),accent:currentTheme.value.accent}:effectiveTheme())
+const previewStyle=computed(()=>({'--client-text':palette.value.text,'--client-secondary':secondaryColor(palette.value,adapt.value),'--photo-surface':palette.value.surface,'--photo-text':palette.value.text,'--photo-side':palette.value.sidebar,'--photo-side-text':palette.value.sidebarText,'--photo-accent':palette.value.accent,'--photo-bg':palette.value.background,'--photo-panel':Math.max(readableCoverage(palette.value.surface,palette.value.text,panel.value),readableCoverage(palette.value.surface,secondaryColor(palette.value,adapt.value),panel.value))+'%','--photo-chrome':readableCoverage(palette.value.sidebar,palette.value.sidebarText,Math.max(80,panel.value-8))+'%','--photo-shade':shade.value+'%','--photo-blur':blur.value+'px',aspectRatio:String(previewAspect.value)}))
 const savedSignature=ref('')
 const photoSignature=computed(()=>JSON.stringify({source:sourceUrl.value,shade:shade.value,blur:blur.value,panel:panel.value,adapt:adapt.value,crop:crop.value,ratio:ratio.value}))
 const photoDirty=computed(()=>!!source.value&&photoSignature.value!==savedSignature.value)
@@ -28,7 +42,7 @@ async function install(blob:Blob,label:string,saved:Wallpaper|undefined,ticket:n
   if(saved?.crop){cx.value=saved.crop.x+saved.crop.width/2;cy.value=saved.crop.y+saved.crop.height/2;zoom.value=Math.max(1,Math.min(4,(1/(info.width*saved.crop.width))/Math.max(1/info.width,1/(aspect.value*info.height))))}
 }
 async function open(){
-  const ticket=++sequence;windowRatio.value=window.innerWidth/window.innerHeight;source.value=null;name.value='';if(sourceUrl.value)URL.revokeObjectURL(sourceUrl.value);sourceUrl.value='';error.value='';busy.value=true
+  const ticket=++sequence;windowRatio.value=window.innerWidth/window.innerHeight;previewTablet.value=Math.min(window.innerWidth,window.innerHeight)>=600;previewRail.value=previewTablet.value||(window.innerHeight<=500&&windowRatio.value>=1.4);source.value=null;name.value='';if(sourceUrl.value)URL.revokeObjectURL(sourceUrl.value);sourceUrl.value='';error.value='';busy.value=true
   const current=backgroundState.value;shade.value=current.shade;blur.value=current.blur;panel.value=current.panel;adapt.value=current.adapt;dialog.value?.open()
   try{const saved=await readBackground();if(saved)await install(saved.blob,saved.name,saved,ticket)}catch(e){error.value=(e as Error).message}finally{if(ticket===sequence){savedSignature.value=photoSignature.value;busy.value=false}}
 }
@@ -54,7 +68,18 @@ onUnmounted(()=>{disposed=true;++sequence;if(sourceUrl.value)URL.revokeObjectURL
       <div ref="stage" class="photo-crop-stage" :style="{width:`min(100%, ${Math.min(720,340*aspect)}px)`,aspectRatio:String(aspect)}" tabindex="0" role="group" :aria-label="t('照片裁切区域，可拖动或使用方向键')" @pointerdown="pointerDown" @pointermove="pointerMove" @pointerup="drag=null" @pointercancel="drag=null" @lostpointercapture="drag=null" @keydown="keyMove"><img :src="sourceUrl" :style="imageStyle" :alt="t('待裁切照片')" draggable="false"/><span class="crop-guides" aria-hidden="true"/></div>
       <label class="desk-field photo-slider">{{ t("缩放 · {0}×", [zoom.toFixed(2)]) }}<input v-model.number="zoom" type="range" min="1" max="4" step="0.01" :disabled="busy"/></label>
       <div class="photo-options"><label class="desk-field">{{ t("配色方式") }}<select v-model="adapt" :disabled="busy"><option :value="false">{{ t("保留我的配色") }}</option><option :value="true">{{ t("根据照片自动适配") }}</option></select></label><label class="desk-field photo-slider">{{ t("照片遮罩 · {0}%", [shade]) }}<input v-model.number="shade" type="range" min="0" max="90" :disabled="busy"/></label><label class="desk-field photo-slider">{{ t("面板覆盖 · {0}%", [panel]) }}<input v-model.number="panel" type="range" min="75" max="100" :disabled="busy"/></label><label class="desk-field photo-slider">{{ t("背景模糊 · {0}px", [blur]) }}<input v-model.number="blur" type="range" min="0" max="20" :disabled="busy"/></label></div>
-      <h3 class="submenu-heading">{{ t("整窗效果预览") }}</h3><div class="photo-window-preview" :style="previewStyle"><img :src="sourceUrl" :style="imageStyle" alt="" draggable="false"/><div class="photo-preview-shade"/><aside><strong>Clash Studio</strong><span>{{ t("概览") }}</span><span>{{ t("订阅") }}</span><span>{{ t("代理") }}</span><span>{{ t("设置") }}</span></aside><header>{{ t("工作空间 / 概览") }}<span>— □ ×</span></header><main><strong>{{ t("你的网络工作空间") }}</strong><article><span>{{ t("实时速率") }}</span><b>128 KB/s</b><i/></article></main></div>
+      <h3 class="submenu-heading">{{ t("整窗效果预览") }}</h3>
+      <div :class="['photo-window-preview',{'photo-mobile-preview':props.android,'photo-tablet-preview':props.android&&previewTablet,'photo-rail-preview':props.android&&previewRail}]" :style="previewStyle">
+        <img :src="sourceUrl" :style="previewImageStyle" alt="" draggable="false"/><div class="photo-preview-shade"/>
+        <template v-if="props.android">
+          <main class="photo-mobile-main"><strong>{{ t('概览') }}</strong><div class="photo-mobile-cards">
+            <article><strong>{{ t('内核与接管') }}</strong><div class="photo-mobile-modes"><span>{{ t('规则') }}</span><span>{{ t('全局') }}</span><span>{{ t('直连') }}</span></div><span class="photo-mobile-connect">{{ t('连接 VPN') }}</span></article>
+            <article><strong>{{ t('实时速率') }}</strong><div class="photo-mobile-readings"><span>{{ t('下载速率') }}<b>128 KB/s</b></span><span>{{ t('上传速率') }}<b>32 KB/s</b></span><span>{{ t('活跃连接') }}<b>3</b></span></div></article>
+          </div></main>
+          <nav class="photo-mobile-nav" aria-hidden="true"><span class="selected"><LayoutDashboard/><small>{{ t('概览') }}</small></span><span><Globe2/><small>{{ t('代理') }}</small></span><span><FolderOpen/><small>{{ t('订阅') }}</small></span><span><GitBranch/><small>{{ t('分流') }}</small></span><span><Settings2/><small>{{ t('设置') }}</small></span></nav>
+        </template>
+        <DesktopBackgroundPreview v-else/>
+      </div>
       <p class="small-explanation">{{ t("自动模式不覆盖已保存的配色。面板至少保留 75% 覆盖，实际应用时会按正文及辅助文字对比度提高覆盖，避免照片明暗影响阅读。") }}</p>
     </template>
     <p v-else class="page-caption">{{ t("选择照片后即可预览和裁切。") }}</p><p v-if="error" class="desk-alert error" role="status">{{ message(error) }}</p>

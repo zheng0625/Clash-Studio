@@ -1,0 +1,11 @@
+{
+  "productName": "Clash Studio TUN Recovery Test",
+  "identifier": "studio.clash.desktop.tunrecovery20261104",
+  "app": {
+    "windows": [{
+      "label": "main", "create": false, "title": "Clash Studio TUN Recovery Test",
+      "width": 840, "height": 760, "minWidth": 720, "minHeight": 520,
+      "center": true, "backgroundColor": "#f5f5fa", "decorations": false
+    }]
+  }
+}

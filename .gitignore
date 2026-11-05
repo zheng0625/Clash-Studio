@@ -10,6 +10,8 @@ artifacts/
 /ClashStudioAlpha.exe
 .toolchain/
 src-tauri/target/
+src-tauri/backend/target/
+desktop-gpui/target/
 /ClashStudio.exe
 bin/*.dll
 bin/geodata/*.mmdb
@@ -20,3 +22,15 @@ bin/geodata/*.dat
 bin/mihomo-linux-*
 bin/mihomo-darwin-*
 src-tauri/gen/
+
+# Local tools, verification output and credentials
+/tools/
+/test-output/
+*.log
+.env
+.env.*
+*.pem
+*.key
+*.sqlite3
+*.sqlite3-*
+

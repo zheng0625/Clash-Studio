@@ -28,7 +28,7 @@ function setup(name,props,api,bindings,extra={}){
   const scope=Vue.effectScope()
   const context=vm.createContext({...Vue,console,JSON,Number,Math,Date,Set,Map,Promise,
     setTimeout:()=>1,clearTimeout:()=>{},setInterval:()=>1,clearInterval:()=>{},
-    onMounted:()=>{},onUnmounted:()=>{},defineProps:()=>props,defineEmits:()=>((...args)=>events.push(args)),
+    onMounted:()=>{},onUnmounted:()=>{},useId:()=> 'fixture',defineProps:()=>props,defineEmits:()=>((...args)=>events.push(args)),
     api,t:s=>s,message:s=>s,locale:Vue.ref('en'),isDesktop:false,confirmDialog:async()=>true,composeEditorRules,...extra})
   scope.run(()=>vm.runInContext(ts.transpileModule(source+'\nglobalThis.bindings={'+bindings+'};',{
     compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.None}}).outputText,context,{filename:name}))

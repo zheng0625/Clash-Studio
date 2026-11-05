@@ -12,9 +12,13 @@ pub fn data_dir()->PathBuf{
     if cfg!(target_os="macos"){return user.join("Library/Application Support/ClashStudio");}
     std::env::var_os("XDG_DATA_HOME").map(PathBuf::from).unwrap_or_else(||user.join(".local/share")).join("clash-studio")
 }
+#[cfg(test)]
 pub fn python()->PathBuf{
     if let Some(path)=std::env::var_os("CLASH_STUDIO_PYTHON"){return PathBuf::from(path);}
     let root=super::project_root();
     if root.join("portable.json").is_file()||root.join("installed.json").is_file(){return root.join(if cfg!(windows){"runtime/python/python.exe"}else{"runtime/python/bin/python3"});}
-    root.parent().unwrap_or(&root).join(if cfg!(windows){".venv/Scripts/python.exe"}else{".venv/bin/python3"})
+    let relative=if cfg!(windows){".venv/Scripts/python.exe"}else{".venv/bin/python3"};
+    let local=root.join(relative);
+    if local.is_file(){return local;}
+    root.parent().unwrap_or(&root).join(relative)
 }

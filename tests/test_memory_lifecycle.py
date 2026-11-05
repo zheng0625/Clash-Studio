@@ -50,6 +50,8 @@ def populated(tmp_path, monkeypatch, count=200):
 
 def test_stop_releases_connection_objects_bytes_and_session(tmp_path, monkeypatch):
     runtime, _ = populated(tmp_path, monkeypatch)
+    runtime.last_composed = {'config': {'rules': ['MATCH,DIRECT'] * 10000}}
+    runtime.active_row = {'source_yaml': 'large subscription'}
     wire = runtime.connection_json()
     assert wire and runtime._connection_sample is not None
     assert runtime._connection_wire is not None
@@ -60,14 +62,23 @@ def test_stop_releases_connection_objects_bytes_and_session(tmp_path, monkeypatc
     assert runtime._connection_at == 0
     assert runtime.last_traffic['running'] is False
     assert runtime.last_traffic['connections'] == 0
+    assert runtime.last_composed is None
+    assert runtime.active_row is None
 
 
 def test_monitor_exit_releases_connection_cache(tmp_path, monkeypatch):
     runtime, _ = populated(tmp_path, monkeypatch)
+    runtime.last_composed = {'config': {'rules': ['MATCH,DIRECT'] * 10000}}
+    runtime.active_row = {'source_yaml': 'large subscription'}
+    runtime.active = {'profile_id': 'old'}
     process = runtime.process
     runtime.monitor(process)
     assert runtime._connection_sample is None
     assert runtime._connection_wire is None
+    assert runtime.process is None
+    assert runtime.active is None
+    assert runtime.last_composed is None
+    assert runtime.active_row is None
 
 
 def test_connection_payload_is_not_served_after_process_exit(tmp_path, monkeypatch):

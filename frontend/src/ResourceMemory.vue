@@ -8,6 +8,7 @@ import ResourceMemoryView from './ResourceMemoryView.vue'
 const sample=ref<Sample|null>(null),failed=ref(false)
 const privateLabel=computed(()=>sample.value?.private_method==='private_commit_sum'?t('私有提交合计'):t('匿名驻留合计'))
 const privateWorking=computed(()=>sample.value?.ram_method==='private_working_set_sum')
+const pss=computed(()=>sample.value?.ram_method==='pss_sum'||sample.value?.method==='pss_sum')
 const ramBytes=computed(()=>privateWorking.value?sample.value?.private_working_set_total_bytes:sample.value?.total_bytes)
 const ramStatus=computed(()=>privateWorking.value?sample.value?.private_working_set_status:sample.value?.status)
 let disposed=false,pending=false,timer:ReturnType<typeof setTimeout>|undefined
@@ -22,4 +23,4 @@ function resume(){clearTimeout(timer);if(!document.hidden)void read()}
 onMounted(()=>{void read();document.addEventListener('visibilitychange',resume)})
 onUnmounted(()=>{disposed=true;clearTimeout(timer);document.removeEventListener('visibilitychange',resume)})
 </script>
-<template><ResourceMemoryView :sample="sample" :failed="failed" :private-label="privateLabel" :private-working="privateWorking" :ram-bytes="ramBytes" :ram-status="ramStatus" @retry="read"/></template>
+<template><ResourceMemoryView :sample="sample" :failed="failed" :private-label="privateLabel" :private-working="privateWorking" :pss="pss" :ram-bytes="ramBytes" :ram-status="ramStatus" @retry="read"/></template>

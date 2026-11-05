@@ -9,8 +9,6 @@ internal static class Launcher
     private static void Main()
     {
         string home = AppDomain.CurrentDomain.BaseDirectory;
-        string python = Path.GetFullPath(Path.Combine(home, "..", ".venv", "Scripts", "pythonw.exe"));
-        string entry = Path.Combine(home, "run.py");
         try
         {
             string desktop = Path.Combine(home, "ClashStudio.exe");
@@ -22,14 +20,7 @@ internal static class Launcher
                 Process.Start(native);
                 return;
             }
-            if (!File.Exists(python) || !File.Exists(entry) ||
-                !File.Exists(Path.Combine(home, "frontend", "dist", "index.html")))
-                throw new FileNotFoundException("Required local runtime or frontend build is missing. Keep this folder beside the original project's .venv folder.");
-            ProcessStartInfo info = new ProcessStartInfo(python, "\"" + entry + "\"");
-            info.WorkingDirectory = home;
-            info.UseShellExecute = false;
-            info.CreateNoWindow = true;
-            Process.Start(info);
+            throw new FileNotFoundException("ClashStudio.exe is missing. Build the native desktop or extract a complete portable package.");
         }
         catch (Exception error)
         {

@@ -30,8 +30,8 @@ android {
         applicationId = "studio.clash.android.validation"
         minSdk = 26
         targetSdk = 37
-        versionCode = 8
-        versionName = "1.3.0"
+        versionCode = 9
+        versionName = "1.4.0"
         manifestPlaceholders["appLabel"] = "Clash Studio"
         ndk { abiFilters += "arm64-v8a" }
     }

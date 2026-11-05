@@ -2,7 +2,7 @@
 <h1 align="center">Clash Studio</h1>
 <p align="center">Project maintenance and code contributions: <a href="https://github.com/zheng0625">zheng0625</a></p>
 <p align="center">Precise routing. Thoughtful desktop design.</p>
-<p align="center"><a href="https://github.com/zheng0625/Clash-Studio/releases/tag/v1.3">Download for Windows / Linux / Android</a> · <a href="README.md">简体中文</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="LICENSE">GPL-3.0</a></p>
+<p align="center"><a href="https://github.com/zheng0625/Clash-Studio/releases/tag/v1.4">Download for Windows / Linux / Android</a> · <a href="README.md">简体中文</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="LICENSE">GPL-3.0</a></p>
 
 **Clash Studio is a Windows / Linux Mihomo desktop client focused on visual subscription editing, reusable routing modules and precise routing, with a customizable desktop interface.**
 
@@ -65,28 +65,32 @@ The workflow is draft → preview → save and publish → apply to the core. Ma
 
 ## Desktop features
 
-Windows supports system proxy and TUN with an on-demand administrator helper. Linux supports GNOME system proxy and TUN with graphical authorization for the bundled core. Both include tray integration, desktop startup preferences, HTTP delay testing, traffic and connections, LAN proxy settings, IPv6, DNS overrides and GeoData updates. Login startup launches the application without automatically starting a subscription core.
+Version 1.4 uses a native Rust backend for subscriptions, SQLite, configuration, core lifecycle, probes, monitoring, GeoData, LAN sharing and platform integration. The desktop and recovery entry points do not start Python; new packages omit the interpreter and Python helper compatibility mode. See [migration and validation notes](docs/rust-backend-migration.md); the user confirmed on-device feature and UI testing on Linux, Windows and Android.
 
-## Download 1.2
+The current desktop source saves published profiles to `subscriptions/<profile-id>.yaml` inside the data directory, syncing imports, refreshes, published edits and history restores. Existing profiles receive missing YAML files on startup. The Profiles page opens this folder. Portable builds use `data/` beside the executable; Windows installations use `%LOCALAPPDATA%\ClashStudio`. Reimport externally edited YAML to use those changes. Back up the complete data directory after exiting to retain source profiles, edits, history and routing settings as well.
 
-Current version: **1.3** (application version `1.3.0`), integrating the latest desktop and Android UI, responsive subscription cards, rule pagination, shared branding and memory management fixes. TUN strict mode and DNS leak prevention remain available. See the [changelog](CHANGELOG.md) for validation boundaries.
+Windows supports system proxy and TUN with an on-demand administrator helper. The current desktop source embeds the native helper in the same EXE: UAC starts a separate background process without Python or a WebView, while the main interface keeps normal privileges. The main local service also runs from the same executable, without a Python runtime. The old Python implementation is retained as a development regression reference. See the 1.4 changelog for build and device validation scope. Linux supports GNOME system proxy and TUN with graphical authorization for the bundled core. Both include tray integration, desktop startup preferences, HTTP delay testing, traffic and connections, LAN proxy settings, IPv6, DNS overrides and GeoData updates. Login startup launches the application without automatically starting a subscription core.
+
+## Download 1.4
+
+Current version: **1.4** (application version `1.4.0`), integrating the native Rust desktop backend, Linux PSS memory reporting, compact desktop layouts and Android themed menus, search and background previews. TUN strict mode and DNS leak prevention remain available. See the [changelog](CHANGELOG.md) for validation boundaries.
 
 | Package | Download | Application data |
 | --- | --- | --- |
-| Windows x64 portable | [ZIP](https://github.com/zheng0625/Clash-Studio/releases/download/v1.3/ClashStudio-1.3-portable-windows-x64.zip) | Adjacent `data/` |
-| Windows x64 installer | [EXE](https://github.com/zheng0625/Clash-Studio/releases/download/v1.3/ClashStudio-1.3-setup-windows-x64.exe) | `%LOCALAPPDATA%\ClashStudio` |
-| Android arm64-v8a | [APK](https://github.com/zheng0625/Clash-Studio/releases/download/v1.3/ClashStudio-1.3-android-arm64-v8a.apk) | App private storage; export settings and uninstall the old debug build first |
-| Linux x64 | [tar.gz](https://github.com/zheng0625/Clash-Studio/releases/download/v1.3/ClashStudio-1.3-linux-x64.tar.gz) | Adjacent `data/`, or `--data-dir` |
+| Windows x64 portable | [ZIP](https://github.com/zheng0625/Clash-Studio/releases/download/v1.4/ClashStudio-1.4-portable-windows-x64.zip) | Adjacent `data/` |
+| Windows x64 installer | [EXE](https://github.com/zheng0625/Clash-Studio/releases/download/v1.4/ClashStudio-1.4-setup-windows-x64.exe) | `%LOCALAPPDATA%\ClashStudio` |
+| Android arm64-v8a | [APK](https://github.com/zheng0625/Clash-Studio/releases/download/v1.4/ClashStudio-1.4-android-arm64-v8a.apk) | App private storage; export settings and uninstall the old debug build first |
+| Linux x64 | [tar.gz](https://github.com/zheng0625/Clash-Studio/releases/download/v1.4/ClashStudio-1.4-linux-x64.tar.gz) | Adjacent `data/`, or `--data-dir` |
 
 Extract the entire Windows ZIP and run `ClashStudio.exe`, or use the installer. On Linux, extract and run `./Start.sh`. The Linux package uses an Ubuntu 22.04 x64 baseline . See the [Linux guide](docs/linux-preview.md).
 
-Python, Mihomo v1.19.33 and four base databases are bundled; Windows also includes Wintun. Windows requires system WebView2; Linux requires desktop GTK / WebKit libraries. No development tools are required. Remote providers / rule sets referenced by subscriptions still need network access. No proxy service or usable subscription is provided.
+Version 1.4 desktop packages bundle the native Rust backend, Mihomo v1.19.33 and four base databases, without a Python interpreter; Windows also includes Wintun. Windows requires system WebView2; Linux requires desktop GTK / WebKit libraries. No development tools are required. Remote providers / rule sets referenced by subscriptions still need network access. No proxy service or usable subscription is provided.
 
-Version 1.2 includes Windows, Linux and Android packages. Automated checks and their scope are in [validation notes](docs/validation-1.2.md). Validation on these devices does not cover every system and network. Windows packages are unsigned. Exit the old version and back up data before upgrading; portable and installed data locations differ.
+Version 1.4 includes Windows, Linux and Android packages. The user confirmed on-device feature and UI testing on all three platforms; build and automated checks are recorded in the release BUILD-REPORT-1.4.json. Validation on these devices does not cover every system and network. Windows packages are unsigned. Exit the old version and back up data before upgrading; portable and installed data locations differ.
 
 ## Source and license
 
-Tauri 2 / Rust + Vue 3 / TypeScript / Vite + Python local configuration service + Mihomo. See [BUILDING.md](BUILDING.md). Releases include corresponding application source, upstream Mihomo source and SHA-256 checksums. Personal data, subscriptions, binary cores and local toolchains are excluded from the repository.
+Current source: Tauri 2 / native Rust service + Vue 3 / TypeScript / Vite + Mihomo. Python remains a development and differential-testing tool. See [BUILDING.md](BUILDING.md). Releases include corresponding application source, upstream Mihomo source and SHA-256 checksums. Personal data, subscriptions, binary cores and local toolchains are excluded from the repository.
 
 Project code: **GPL-3.0-only**, see [LICENSE](LICENSE). Dependencies and datasets retain their respective licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Software is provided without warranty. This independent community project is not an official release of Tauri, Clash, Mihomo or Clash Verge Rev.
 

@@ -1,6 +1,6 @@
-# Linux x64 使用指南 · 0.5.17
+# Linux x64 使用指南 · 1.3 / 当前测试构建
 
-Linux 包以 Ubuntu 22.04 x64 为构建基线，文件名保留 preview1 标记。附带 Python、业务依赖、Mihomo v1.19.33 和四项 GeoData，无需安装 Node、Rust 或单独的 Python 环境。
+当前 Rust 桌面测试包以 Ubuntu 22.04 x64 为构建基线，附带原生后端、Mihomo v1.19.33 和四项 GeoData，无需安装 Node、Rust 或 Python。独立测试包文件名包含测试标签，程序版本保持 1.3.0；旧公开发行包的 Python 依赖说明仅适用于旧包。
 
 ## 安装与启动
 
@@ -25,13 +25,13 @@ GNOME 支持 HTTP/HTTPS/SOCKS 系统代理接管，并在停止或退出时恢�
 
 ## TUN 与图形授权
 
-在概览选择 TUN 模式并启动内核，或在内核运行时切换模式。首次授权使用 Clash Studio 的图形 polkit 窗口，仅为随附 Mihomo 授予 `cap_net_admin,cap_net_raw,cap_net_bind_service=ep`；主窗口和后端保持普通用户权限。远程启动时会注册本次请求的进程级认证代理。密码直接交给 PolkitAgent.Session，不经过前端或后端接口，也不保存。
-
-需要 `/dev/net/tun`、pkexec、setcap 和系统 Python 的 GTK/Polkit GI 绑定；缺失时可安装：
+当前未发布 Rust 源码在选择 TUN 后调用 `pkexec` / `setcap`，通过系统桌面已有的 polkit 图形认证代理，仅为随附 Mihomo 授予 `cap_net_admin,cap_net_raw,cap_net_bind_service=ep`；主窗口与本地服务保持普通用户权限。授权凭据由系统代理处理。新运行包无需系统 Python 或 GI 绑定；需要 `/dev/net/tun`、pkexec、setcap 和可用的桌面认证代理。Ubuntu GNOME 通常已有代理，其他桌面可能需要安装并启动自己的 polkit agent。
 
 ```sh
-sudo apt install pkexec libcap2-bin python3-gi gir1.2-polkit-1.0 gir1.2-gtk-3.0
+sudo apt install pkexec libcap2-bin
 ```
+
+公开发布的旧 1.3 包仍使用 Python 图形认证实现，需要 `python3-gi gir1.2-polkit-1.0 gir1.2-gtk-3.0`；不要将旧包依赖与当前源码运行时混用。Rust 迁移验证与尚未实测的图形授权/TUN 边界见 [迁移说明](rust-backend-migration.md)。
 
 取消授权或授权失败会保留原内核。普通内核迁移到 TUN 时需要重启，现有连接可能中断，并恢复同一订阅中仍有效的节点选择。
 

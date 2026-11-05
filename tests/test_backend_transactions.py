@@ -65,6 +65,22 @@ def live(tmp_path, monkeypatch):
     return runtime, state
 
 
+def test_apply_failure_preserves_native_helper_reason_after_rollback(live, monkeypatch):
+    runtime, state = live
+    calls = []
+    def selectors(choices):
+        calls.append(1)
+        if len(calls) == 1:
+            raise HTTPException(502, {'code':'HELPER_CORE_SPAWN', 'message':'管理员助手无法启动随附内核', 'os_error':5})
+    monkeypatch.setattr(runtime, 'restore_selectors', selectors)
+    with pytest.raises(HTTPException) as error:
+        runtime.apply(dict(config={}, errors=[], workspace_revision=2), runtime.active_row, 17890)
+    assert '管理员助手无法启动随附内核' in error.value.detail['message']
+    assert 'Windows 错误 5' in error.value.detail['message']
+    assert error.value.detail['cause']['code'] == 'HELPER_CORE_SPAWN'
+    assert any('HELPER_CORE_SPAWN' in event['message'] for event in runtime.events)
+
+
 @pytest.mark.parametrize('failure', ['selector', 'write', 'replace', 'capture', 'revision'])
 def test_post_load_failures_restore_actual_config_metadata_and_proxy(live, monkeypatch, failure):
     runtime, state = live

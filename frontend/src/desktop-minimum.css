@@ -1,0 +1,72 @@
+/* Keep the desktop information hierarchy at the native minimum, including
+   smaller CSS viewports caused by Windows display scaling. */
+/* Compound search controls own their focus ring, including the leading icon. */
+:root:not([data-mobile-tier]) .desk[data-ui-page] .desk-search{min-width:0}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .desk-search:focus-within{outline:2px solid color-mix(in srgb,var(--client-accent) 50%,transparent);outline-offset:2px;border-color:var(--client-accent);box-shadow:none}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .desk-search input{flex:1;width:100%;min-width:0}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .desk-search input:focus{outline:none;border-color:transparent;box-shadow:none}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .desk-search input:focus-visible{outline:none;box-shadow:none}
+/* Five-digit ports need a bounded field; address rows follow their text height. */
+:root:not([data-mobile-tier]) .desk[data-ui-page] .proxy-settings-card .proxy-port-controls{gap:8px;margin-top:0;flex-wrap:wrap}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .proxy-settings-card .proxy-port-controls input{flex:0 1 104px;width:104px;min-width:80px;height:34px;min-height:34px;padding:6px 10px;font-size:13px;line-height:20px;font-variant-numeric:tabular-nums}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .proxy-settings-card .proxy-port-controls .desk-btn{min-height:34px;padding:6px 10px;font-size:12px;line-height:20px}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .proxy-settings-card .proxy-address{display:flex;align-items:center;flex-wrap:nowrap;gap:8px;min-height:36px;padding:4px 10px;border-radius:8px;margin:0}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .proxy-settings-card .proxy-address code{flex:1;min-width:0;font-size:12px;line-height:18px;overflow-wrap:anywhere}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .proxy-settings-card .proxy-address .desk-text-btn{flex-shrink:0;min-height:26px;padding:3px 0;font-size:12px;line-height:18px}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .settings-layout-grid:not(.single-settings-column){grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+:root:not([data-mobile-tier]) .desk[data-ui-page] :is(.settings-left-column,.settings-right-column,.clash-settings-slot,.appearance-entries){gap:12px;min-width:0}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .appearance-entries>.desk-card{margin:0}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .settings-layout-grid .desk-card{padding:12px;min-width:0}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .settings-layout-grid :is(.desk-field,input,select){min-width:0;max-width:100%}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .settings-layout-grid .setting-row>div:first-child{min-width:0;flex:1}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .settings-layout-grid .setting-row-actions{flex-shrink:0}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .settings-finder{padding:10px;margin-bottom:10px}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .settings-finder input{min-height:30px;font-size:12px;padding-block:5px}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .settings-finder nav{margin-top:6px;gap:6px}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .settings-finder nav button{min-height:28px;padding:4px 8px;font-size:11px}
+:root:not([data-mobile-tier]) .desk[data-ui-page=settings] .settings-finder{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+:root:not([data-mobile-tier]) .desk[data-ui-page=settings] .settings-finder .desk-search{flex:0 1 150px;min-width:110px;padding-inline:8px}
+:root:not([data-mobile-tier]) .desk[data-ui-page=settings] .settings-finder nav{flex:1;margin-top:0;gap:4px}
+:root:not([data-mobile-tier]) .desk[data-ui-page=settings] .settings-finder nav button{padding-inline:6px}
+:root:not([data-mobile-tier]) .desk[data-ui-page=settings] .settings-tabs{margin-bottom:10px;padding-bottom:6px}
+:root:not([data-mobile-tier]) .desk[data-ui-page=settings] .settings-tabs>button{min-height:30px;padding:5px 10px;font-size:12px}
+@media(max-width:840px){
+ :root:not([data-mobile-tier]) .desk:is([data-ui-page=home],[data-ui-page=settings]) .desk-page-heading{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px;text-align:left}
+ :root:not([data-mobile-tier]) .desk:is([data-ui-page=home],[data-ui-page=settings]) .desk-page-heading>div{width:auto;min-width:0}
+ :root:not([data-mobile-tier]) .desk:is([data-ui-page=home],[data-ui-page=settings]) .desk-page-heading h1{font-size:20px!important;line-height:28px;margin:0}
+ :root:not([data-mobile-tier]) .desk:is([data-ui-page=home],[data-ui-page=settings]) .desk-page-heading :is(p,.desk-eyebrow){display:none}
+ :root:not([data-mobile-tier]) .desk:is([data-ui-page=home],[data-ui-page=settings]) .heading-buttons{align-self:center;margin:0;flex-shrink:0;flex-wrap:nowrap}
+ :root:not([data-mobile-tier]) .desk[data-ui-page=home] .kernel-launch-card .mode-options>button{min-height:36px;padding:7px 8px;gap:5px}
+ :root:not([data-mobile-tier]) .desk[data-ui-page=home] .kernel-launch-card .mode-options>button>span{font-size:12px;white-space:nowrap}
+}
+
+/* Node controls are a compact toolbar, including the expanded benchmark. */
+:root:not([data-mobile-tier]) .desk[data-ui-page=proxies] .desk-page-heading{display:flex;flex-direction:row;justify-content:space-between;flex-wrap:nowrap;gap:8px;text-align:left;margin-bottom:8px;align-items:center}
+:root:not([data-mobile-tier]) .desk[data-ui-page=proxies] .desk-page-heading>div{width:auto;min-width:0}
+:root:not([data-mobile-tier]) .desk[data-ui-page=proxies] .heading-buttons{align-self:center;margin:0;flex-shrink:0}
+:root:not([data-mobile-tier]) .desk[data-ui-page=proxies] .desk-page-heading h1{font-size:20px!important;margin:0;line-height:28px}
+:root:not([data-mobile-tier]) .desk[data-ui-page=proxies] .desk-page-heading :is(.desk-eyebrow,p){display:none}
+:root:not([data-mobile-tier]) .desk[data-ui-page=proxies] .section-toolbar{margin-bottom:6px;gap:8px;flex-wrap:wrap}
+:root:not([data-mobile-tier]) .desk[data-ui-page=proxies] .inline-select{gap:8px;font-size:12px;min-width:0}
+:root:not([data-mobile-tier]) .desk[data-ui-page=proxies] .inline-select select{width:220px;max-width:100%;min-height:28px;padding:4px 8px;font-size:12px}
+:root:not([data-mobile-tier]) .desk[data-ui-page=proxies] .proxy-tools{gap:6px;margin-bottom:6px}
+:root:not([data-mobile-tier]) .desk[data-ui-page=proxies] .proxy-tools .node-search{min-width:120px;padding-inline:8px;flex:1}
+:root:not([data-mobile-tier]) .desk[data-ui-page=proxies] .proxy-tools :is(input,select){min-height:28px;padding-block:4px;font-size:12px}
+:root:not([data-mobile-tier]) .desk[data-ui-page=proxies] :is(.desk-btn,.available-filter){min-height:28px;padding:4px 8px;font-size:12px}
+:root:not([data-mobile-tier]) .desk[data-ui-page=proxies] .available-filter{padding-inline:0;gap:4px}
+:root:not([data-mobile-tier]) .desk[data-ui-page=proxies] .available-filter input{min-height:0;width:14px;height:14px}
+:root:not([data-mobile-tier]) .desk[data-ui-page=proxies] .group-fold-toolbar{min-height:28px;margin:6px 0;gap:8px;font-size:12px}
+:root:not([data-mobile-tier]) .desk[data-ui-page=proxies] .delay-toolbar.benchmark-open{display:flex;flex-direction:row;align-items:center;padding:6px 10px;margin:6px 0;gap:8px;min-height:40px;border-radius:8px}
+:root:not([data-mobile-tier]) .desk[data-ui-page=proxies] .delay-toolbar>div:first-child{display:none}
+:root:not([data-mobile-tier]) .desk[data-ui-page=proxies] .delay-controls{display:flex;flex:1;align-items:center;justify-content:space-between;gap:8px;min-width:0;flex-wrap:wrap}
+:root:not([data-mobile-tier]) .desk[data-ui-page=proxies] .delay-controls>label{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:11px;min-width:0}
+:root:not([data-mobile-tier]) .desk[data-ui-page=proxies] .delay-controls select{min-height:28px;max-width:230px;font-size:12px;padding:4px 8px}
+@media(max-width:719px){
+ :root:not([data-mobile-tier]) .desk[data-ui-page] .settings-layout-grid .setting-row{flex-wrap:nowrap;gap:6px}
+ :root:not([data-mobile-tier]) .desk[data-ui-page] .settings-layout-grid .setting-row strong{font-size:12px}
+ :root:not([data-mobile-tier]) .desk[data-ui-page] .settings-layout-grid .setting-row small{font-size:11px}
+ :root:not([data-mobile-tier]) .desk[data-ui-page] .settings-layout-grid .mode-options{max-width:100%;flex-wrap:wrap}
+ :root:not([data-mobile-tier]) .desk[data-ui-page] .proxy-settings-card .proxy-port-controls{flex-wrap:wrap}
+ :root:not([data-mobile-tier]) .desk[data-ui-page] .proxy-settings-card .proxy-port-controls input{min-width:60px}
+}
+

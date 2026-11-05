@@ -1,0 +1,88 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const path=require('node:path')
+;(async()=>{
+ const output=path.resolve(__dirname,'../artifacts/verification/android-select-menu-20261105')
+ fs.mkdirSync(output,{recursive:true})
+ const browser=await chromium.launch({headless:true,channel:'chrome'}),metrics=[],errors=[]
+ try{
+  for(const [width,height,theme] of [[320,740,'light'],[421,926,'dark'],[421,926,'custom'],[873,393,'light'],[768,1024,'custom'],[1024,768,'dark']]){
+   const context=await browser.newContext({viewport:{width,height},hasTouch:true}),page=await context.newPage()
+   page.on('pageerror',error=>errors.push(error.message))
+   await page.goto(`http://127.0.0.1:5197/ui-component-frame.html?platform=android&component=kernel${theme==='dark'?'&theme=dark':''}`)
+   await page.waitForSelector('.lab-target')
+   if(theme==='custom')await page.evaluate(async()=>{const t=await import('/src/theme.ts');t.saveTheme({...t.darkTheme,accent:'#C4A6FF',background:'#21182D',surface:'#33253F',selected:'#4B345F',sidebar:'#281C36',border:'#705583'})})
+   const menu=page.locator('dialog.android-select-menu[open]')
+   const profile=page.locator('.overview-selection select').nth(0)
+   await profile.tap();await menu.waitFor()
+   assert.equal(await menu.getByRole('option').count(),1)
+   const color=await menu.evaluate(el=>{
+    const s=getComputedStyle(el),root=getComputedStyle(document.documentElement),probe=document.createElement('i');document.body.append(probe)
+    probe.style.color=root.getPropertyValue('--client-surface');const surface=getComputedStyle(probe).color
+    probe.remove();return {background:s.backgroundColor,surface,text:s.color,width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,overflow:el.scrollWidth-el.clientWidth}
+   })
+   assert.equal(color.background,color.surface)
+   assert.ok(color.width<=width-24&&color.height<=height-24&&color.overflow<=2,JSON.stringify(color))
+   await menu.screenshot({path:path.join(output,`profile-${width}-${theme}.png`)})
+   await page.evaluate(()=>window.dispatchEvent(new Event('clash-android-back',{cancelable:true})))
+   await menu.waitFor({state:'hidden'})
+   assert.equal(await page.locator('.desk').getAttribute('data-ui-page'),'home')
+   await page.locator('.overview-selection select').nth(1).tap();await menu.waitFor()
+   assert.ok(await menu.getByRole('option').count()>0)
+   await page.keyboard.press('Escape');await menu.waitFor({state:'hidden'})
+   // Confirm real Vue v-model selection, without submitting any backend changes.
+   await page.locator('.mobile-navigation button').nth(1).click()
+   const sort=page.getByRole('combobox',{name:'节点排序',exact:true})
+   await sort.tap();await menu.waitFor()
+   await menu.getByRole('option',{name:'延迟优先',exact:true}).click()
+   assert.equal(await sort.inputValue(),'delay')
+   await sort.focus();await page.keyboard.press('Enter');await menu.waitFor()
+   await page.keyboard.press('Home');await page.keyboard.press('Enter')
+   assert.equal(await sort.inputValue(),'original')
+   // Many options, disabled groups, long labels, original input/change events.
+   await page.evaluate(()=>{
+    const host=document.createElement('div');host.style.cssText='position:fixed;top:80px;left:10px;z-index:90;width:180px'
+    const select=document.createElement('select');select.setAttribute('aria-label','Menu regression');select.style.width='180px'
+    for(let i=0;i<80;i++){const option=new Option('节点 '+i+' · A long readable node name',String(i));option.disabled=i===3;select.add(option)}
+    const group=document.createElement('optgroup');group.label='Disabled group';group.disabled=true;group.append(new Option('Group disabled option','blocked'));select.append(group)
+    select.selectedIndex=50;select.dataset.inputs='0';select.dataset.changes='0'
+    select.addEventListener('input',()=>select.dataset.inputs=String(Number(select.dataset.inputs)+1));select.addEventListener('change',()=>select.dataset.changes=String(Number(select.dataset.changes)+1))
+    host.append(select);document.querySelector('.desk').append(host)
+   })
+   const fixture=page.getByRole('combobox',{name:'Menu regression',exact:true})
+   await fixture.tap();await menu.waitFor()
+   assert.equal(await menu.getByRole('option',{selected:true}).count(),1)
+   assert.ok(await menu.locator('.android-select-options').evaluate(el=>el.scrollTop>0))
+   assert.equal(await menu.getByRole('option').last().isDisabled(),true)
+   await menu.getByRole('searchbox').fill('节点 30 ')
+   assert.equal(await menu.getByRole('option').count(),1)
+   await menu.getByRole('option').click()
+   assert.equal(await fixture.inputValue(),'30')
+   assert.equal(await fixture.getAttribute('data-inputs'),'1');assert.equal(await fixture.getAttribute('data-changes'),'1')
+   await fixture.tap();await menu.waitFor()
+   await page.mouse.click(2,2);await menu.waitFor({state:'hidden'})
+   assert.equal(await fixture.getAttribute('data-changes'),'1')
+   await fixture.tap();await menu.waitFor()
+   await fixture.evaluate(el=>el.disabled=true);await menu.waitFor({state:'hidden'})
+   await fixture.evaluate(el=>el.parentElement.remove())
+   await page.locator('.mobile-navigation button').last().click()
+   await page.getByRole('button',{name:'DNS 覆写设置',exact:true}).click()
+   const dns=page.locator('dialog.dns-settings-dialog[open]');await dns.waitFor()
+   const mode=dns.locator('select')
+   await mode.tap();await menu.waitFor()
+   await menu.screenshot({path:path.join(output,`nested-${width}-${theme}.png`)})
+   await page.evaluate(()=>window.dispatchEvent(new Event('clash-android-back',{cancelable:true})))
+   await menu.waitFor({state:'hidden'})
+   assert.equal(await dns.isVisible(),true,'Back closes the menu before the parent settings dialog')
+   await mode.tap();await menu.waitFor()
+   await menu.getByRole('option',{name:/Redir-Host/}).click()
+   assert.equal(await mode.inputValue(),'redir-host')
+   metrics.push({width,height,theme,color,nestedDialog:true,selectionEvents:true,searchAndScroll:true,disabledOptions:true,keyboard:true})
+   await context.close()
+  }
+  assert.deepEqual(errors,[])
+  fs.writeFileSync(path.join(output,'report.json'),JSON.stringify({metrics,errors},null,2))
+  console.log(JSON.stringify({scenarios:metrics.length,metrics,errors}))
+ }finally{await browser.close()}
+})().catch(error=>{console.error(error);process.exitCode=1})

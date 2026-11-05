@@ -1,9 +1,8 @@
-/* Workshop export, 2026-10-30: preserve card sizes, replace drag offsets with flow.
+/* Workshop export, 2026-10-30: preserve card heights, replace drag offsets with flow.
    Heights are baselines so expanded details, errors and translated text can grow. */
 :root:not([data-mobile-tier]) .desk[data-ui-page] .desk-content{padding:16px 18px 94px}
-:root:not([data-mobile-tier]) .desk[data-ui-page=home] .desk-content{max-width:743px}
 :root:not([data-mobile-tier]) .desk[data-ui-page] .desk-page-heading{margin-bottom:12px;gap:12px}
-:root:not([data-mobile-tier]) .desk[data-ui-page] .home-masonry{grid-template-columns:minmax(0,380fr) minmax(0,300fr);gap:12px}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .home-masonry{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 :root:not([data-mobile-tier]) .desk[data-ui-page] .home-column{gap:12px}
 :root:not([data-mobile-tier]) .desk[data-ui-page] .home-column .desk-card{box-sizing:border-box;width:100%;height:auto;min-width:0}
 :root:not([data-mobile-tier]) .desk[data-ui-page] .kernel-launch-card{min-height:213px}
@@ -11,7 +10,7 @@
 :root:not([data-mobile-tier]) .desk[data-ui-page] .kernel-launch-card .routing-segment{padding:3px}
 :root:not([data-mobile-tier]) .desk[data-ui-page] .kernel-launch-card .routing-segment>button{min-height:32px;padding:5px 18px}
 :root:not([data-mobile-tier]) .desk[data-ui-page] .kernel-actions>.desk-btn{min-height:36px}
-:root:not([data-mobile-tier]) .desk[data-ui-page] .bandwidth-card{min-height:238px}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .bandwidth-card{min-height:0;padding:12px 14px;container-type:inline-size}
 :root:not([data-mobile-tier]) .desk[data-ui-page] .config-card{min-height:159px}
 :root:not([data-mobile-tier]) .desk[data-ui-page] .overview-selection{min-height:196px}
 :root:not([data-mobile-tier]) .desk[data-ui-page] .home-column .ip-card{min-height:164px;padding:12px 14px}
@@ -46,6 +45,37 @@
 :root:not([data-mobile-tier]) .desk[data-ui-page] .profile-actions{margin-top:4px;padding-top:0;gap:8px;flex-wrap:wrap}
 :root:not([data-mobile-tier]) .desk[data-ui-page] .profile-actions .desk-btn{min-height:32px;padding:5px 10px;font-size:12px}
 :root:not([data-mobile-tier]) .app-dialog.subscription-import-dialog{width:min(440px,calc(100vw - 32px));height:430px;max-height:calc(100dvh - 32px)}
+/* Keep traffic compact at every desktop window size; expanded trends grow in flow. */
+:root:not([data-mobile-tier]) .desk[data-ui-page] .bandwidth-card .network-card-heading{margin:0;gap:8px}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .bandwidth-card h2{font-size:15px;line-height:22px;margin:0}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .bandwidth-readings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:start;margin:6px 0 0;padding:0}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .bandwidth-readings>div{display:grid;grid-template-rows:auto 32px;align-items:center;min-width:0;gap:0}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .bandwidth-readings .connections-reading{grid-column:auto;margin:0;padding:0;border:0}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .bandwidth-readings>div>span{min-height:20px;margin:0;font-size:12px;line-height:20px;gap:3px;overflow-wrap:anywhere}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .bandwidth-readings>div>span svg{width:12px;height:12px;flex-shrink:0}
+:root[lang=en]:not([data-mobile-tier]) .desk[data-ui-page] .bandwidth-readings>div>span{min-height:36px;line-height:18px}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .bandwidth-readings strong{display:flex;align-items:center;min-height:32px;font-size:clamp(12px,4.5cqw,22px);line-height:24px;letter-spacing:-.3px}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .bandwidth-readings .connections-reading strong{font-size:clamp(12px,4.5cqw,22px)}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .bandwidth-readings strong small{font-size:11px;line-height:24px;margin-left:3px}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .network-count-button{display:flex;align-items:center;width:100%;height:32px;min-height:32px;margin:0;padding:0}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .bandwidth-card .session-traffic{padding-top:6px;margin:4px 0 0;gap:4px 10px;flex-wrap:wrap;align-items:center}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .bandwidth-card .session-traffic>div{flex-wrap:wrap;gap:4px 8px}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .bandwidth-card .session-traffic>div>span{font-size:11px;margin:0}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .bandwidth-card .session-traffic strong{font-size:16px}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .bandwidth-card .session-traffic>span{display:flex;flex-wrap:wrap;gap:0 8px;font-size:11px;line-height:18px}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .bandwidth-card .session-traffic>span br{display:none}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .bandwidth-card .network-expanded{margin-top:2px;font-size:11px}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .bandwidth-card .network-expanded summary{min-height:26px;line-height:18px;padding:4px 0}
+/* Teleported confirmation panels must not inherit the settings sheet height. */
+:root:not([data-mobile-tier]):has(.desk[data-ui-page=subscriptions]) .app-dialog.confirm-dialog{inset:0;width:min(360px,calc(100vw - 32px));max-width:360px;height:fit-content;min-height:0;max-height:calc(100dvh - 32px);margin:auto;padding:0;border-radius:14px}
+:root:not([data-mobile-tier]):has(.desk[data-ui-page=subscriptions]) .confirm-dialog .app-dialog-heading{padding:14px 16px 4px;min-height:0;border:0;gap:8px}
+:root:not([data-mobile-tier]):has(.desk[data-ui-page=subscriptions]) .confirm-dialog .app-dialog-heading h2{font-size:16px;line-height:22px;margin:0 0 6px}
+:root:not([data-mobile-tier]):has(.desk[data-ui-page=subscriptions]) .confirm-dialog .app-dialog-heading p{font-size:13px;line-height:20px;margin:0;overflow-wrap:anywhere}
+:root:not([data-mobile-tier]):has(.desk[data-ui-page=subscriptions]) .confirm-dialog .app-dialog-heading>div{max-height:calc(100dvh - 144px);overflow:auto}
+:root:not([data-mobile-tier]):has(.desk[data-ui-page=subscriptions]) .confirm-dialog .app-dialog-heading>.desk-icon-btn{min-width:28px;min-height:28px;width:28px;padding:4px}
+:root:not([data-mobile-tier]):has(.desk[data-ui-page=subscriptions]) .confirm-dialog .app-dialog-footer{padding:10px 16px 14px;border:0}
+:root:not([data-mobile-tier]):has(.desk[data-ui-page=subscriptions]) .confirm-dialog .modal-actions{display:flex;justify-content:flex-end;gap:8px;width:100%;margin:0;padding:0;border:0}
+:root:not([data-mobile-tier]):has(.desk[data-ui-page=subscriptions]) .confirm-dialog .modal-actions button{min-height:32px;padding:6px 14px;font-size:13px}
 @media(max-width:900px){
  :root:not([data-mobile-tier]) .desk .desk-topbar{padding-left:185px;padding-right:8px}
  :root:not([data-mobile-tier]) .desk .desk-crumb,:root:not([data-mobile-tier]) .desk .local-tag,:root:not([data-mobile-tier]) .desk .version-tag{display:none}
@@ -56,5 +86,58 @@
  :root:not([data-mobile-tier]) .desk[data-ui-page] .modules-layout{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:719px){
- :root:not([data-mobile-tier]) .desk[data-ui-page] .home-masonry{grid-template-columns:minmax(0,1fr)}
+ :root:not([data-mobile-tier]) .desk[data-ui-page] .home-masonry{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Desktop resizing changes the column count, never the control scale. */
+.desktop-benchmark-toggle{display:none}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .desktop-benchmark-toggle{display:inline-flex}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .delay-toolbar:not(.benchmark-open){display:none}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .group-fold-toolbar{gap:8px;min-height:30px;margin:10px 0;font-size:12px;flex-wrap:wrap}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .profile-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));align-items:start}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .subscription-file-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .subscription-file-hint{font-size:12px;line-height:1.6;margin:0 0 12px;color:var(--client-secondary)}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .proxy-group{padding:12px;margin-bottom:10px;border-radius:10px}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .proxy-group .section-head{margin-bottom:0;gap:10px;flex-wrap:nowrap}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .group-fold-toggle{min-width:0;flex:1;gap:8px}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .group-fold-toggle>span{min-width:0;text-align:left}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .group-fold-toggle strong{font-size:14px;line-height:20px;overflow-wrap:anywhere}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .group-fold-toggle small{display:flex;gap:8px;align-items:center;min-width:0;font-size:11px;margin-top:2px}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .group-type{flex-shrink:0;color:var(--client-secondary)}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .group-current{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--client-accent)}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .group-actions{flex-shrink:0}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .node-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:8px;margin-top:12px}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .proxy-node-card{display:flex;flex-direction:column;border-radius:7px;min-width:0;min-height:0;border-width:1px;box-shadow:none}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .proxy-node-card.picked{box-shadow:inset 3px 0 0 var(--client-accent)}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .node-choice{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:38px;padding:8px 10px 3px;min-width:0;text-align:left}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .node-choice>span{flex:1;min-width:0}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .node-choice strong{display:block;font-size:12px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .node-measure-row{display:flex;justify-content:space-between;gap:6px;min-height:25px;max-width:none;padding:0 10px 6px;border:0;font-size:11px}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .node-type{color:var(--client-secondary);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .node-measure-row :is(.node-delay,.desk-text-btn){font-size:11px;min-height:22px;padding:2px 0;flex-shrink:0;font-variant-numeric:tabular-nums}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .compact-nodes .node-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:6px}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .compact-nodes .proxy-node-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .compact-nodes .node-choice{min-height:36px;padding:6px 10px}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .compact-nodes .node-measure-row{padding:4px 10px 4px 0;align-items:center}
+/* Let the selected card tint show through both measurement backgrounds. */
+:root:not([data-mobile-tier]) .desk[data-ui-page] .compact-nodes .proxy-node-card.picked :is(.node-measure-row,.node-delay){background:transparent}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .compact-nodes .node-type{display:none}
+@media(max-width:900px){
+ :root:not([data-mobile-tier]) .desk[data-ui-page] .desk-page-heading{align-items:center;flex-wrap:wrap;gap:8px}
+ :root:not([data-mobile-tier]) .desk[data-ui-page] .desk-page-heading h1{font-size:22px!important;line-height:1.3;margin:5px 0}
+ :root:not([data-mobile-tier]) .desk[data-ui-page] .desk-page-heading p{font-size:12px;line-height:1.5}
+ :root:not([data-mobile-tier]) .desk[data-ui-page] .desk-eyebrow{font-size:9px}
+ :root:not([data-mobile-tier]) .desk[data-ui-page] .heading-buttons{align-self:center;margin:0;flex-wrap:wrap}
+ :root:not([data-mobile-tier]) .desk[data-ui-page] .desk-btn{min-height:32px;padding:6px 10px;font-size:12px}
+ :root:not([data-mobile-tier]) .desk[data-ui-page] .overview-select-row select{min-height:32px;height:32px;font-size:12px}
+ :root:not([data-mobile-tier]) .desk[data-ui-page] .section-toolbar{margin-bottom:10px;gap:10px;flex-wrap:wrap}
+ :root:not([data-mobile-tier]) .desk[data-ui-page] .section-head{margin-bottom:10px}
+ :root:not([data-mobile-tier]) .desk[data-ui-page] .section-head h2{font-size:15px}
+ :root:not([data-mobile-tier]) .desk[data-ui-page] .proxy-tools{gap:8px;flex-wrap:wrap;margin-bottom:10px}
+ :root:not([data-mobile-tier]) .desk[data-ui-page] .proxy-tools :is(input,select){font-size:12px;min-height:32px}
+ :root:not([data-mobile-tier]) .desk[data-ui-page] .proxy-tools .node-search{min-width:160px;flex:1}
+ :root:not([data-mobile-tier]) .desk[data-ui-page] .settings-card{padding:14px}
+ :root:not([data-mobile-tier]) .desk[data-ui-page] .setting-row{gap:12px;padding-block:9px}
+ :root:not([data-mobile-tier]) .desk[data-ui-page] .setting-row strong{font-size:13px}
+ :root:not([data-mobile-tier]) .desk[data-ui-page] .setting-row small{font-size:11px;line-height:1.5}
 }

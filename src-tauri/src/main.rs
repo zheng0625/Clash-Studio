@@ -7,6 +7,8 @@ mod linux_autostart;
 #[cfg(target_os="linux")]
 mod linux_desktop;
 mod paths;
+#[cfg(windows)]
+mod elevated_helper;
 use serde::Serialize;
 use serde_json::Value;
 use std::{fs, io::Write, net::TcpListener, path::PathBuf, process::{Child, Command, Stdio}, sync::{Arc, Condvar, Mutex, atomic::{AtomicBool, Ordering}}, time::{Duration, Instant}};
@@ -71,18 +73,8 @@ impl Backend {
                 }
             }
         }
-        // If forced cleanup bypassed Python's lifespan, recover only our own proxy backup.
-        let root=project_root();
-        if paths::data_dir().join("system-proxy-backup.json").is_file(){
-            let python=paths::python();
-            let mut command=Command::new(python);
-            command.args(["-I","-B"]).arg(root.join("run.py")).arg("--restore-proxy").env("CLASH_STUDIO_DATA", paths::data_dir()).current_dir(&root).stdout(Stdio::null()).stderr(Stdio::null());
-            #[cfg(windows)] command.creation_flags(0x08000000);
-            if let Ok(mut child)=command.spawn(){
-                let until=Instant::now()+Duration::from_millis(1500);
-                while child.try_wait().ok().flatten().is_none(){if Instant::now()>=until{let _=child.kill();let _=child.wait();break;}std::thread::sleep(Duration::from_millis(25));}
-            }
-        }
+        // Recover an ownership-matching backup even if the service was killed.
+        let _ = clash_studio_backend::platform::Proxy::new(&paths::data_dir()).restore();
         startup_log(started,"exit_cleanup_complete");
     }
 }
@@ -151,6 +143,19 @@ fn begin_shutdown(app: tauri::AppHandle) {
 
 #[tauri::command]
 fn quit_app(app: tauri::AppHandle) { begin_shutdown(app); }
+
+#[tauri::command]
+fn open_subscription_folder() -> Result<(), String> {
+    let directory = paths::data_dir().join("subscriptions");
+    fs::create_dir_all(&directory).map_err(|_| "无法创建订阅文件夹".to_string())?;
+    #[cfg(windows)] let mut command = Command::new("explorer.exe");
+    #[cfg(target_os="linux")] let mut command = Command::new("xdg-open");
+    #[cfg(target_os="macos")] let mut command = Command::new("open");
+    #[cfg(windows)] command.creation_flags(0x08000000);
+    command.arg(directory).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null())
+        .spawn().map_err(|_| "打开订阅文件夹失败，请检查系统文件管理器".to_string())?;
+    Ok(())
+}
 
 #[derive(Serialize)]
 struct DesktopInfo { backend_base: String, version: &'static str, desktop: bool }
@@ -235,8 +240,8 @@ fn project_root() -> PathBuf {
     if let Ok(path) = std::env::var("CLASH_STUDIO_ROOT") { return path.into(); }
     if let Ok(executable) = std::env::current_exe() {
         for dir in executable.ancestors().skip(1).take(5) {
-            if dir.join("Resources/run.py").is_file() { return dir.join("Resources"); }
-            if dir.join("run.py").is_file() && dir.join("server").is_dir() { return dir.into(); }
+            if dir.join("Resources/frontend/dist").is_dir() { return dir.join("Resources"); }
+            if dir.join("frontend/dist").is_dir() && dir.join("bin").is_dir() { return dir.into(); }
         }
     }
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).parent().unwrap().into()
@@ -245,15 +250,17 @@ fn project_root() -> PathBuf {
 fn start_backend(cancelled: &AtomicBool) -> Result<Backend, Box<dyn std::error::Error>> {
     if cancelled.load(Ordering::SeqCst) { return Err("Startup cancelled".into()); }
     let root = project_root();
-    let python = paths::python();
-    if !python.is_file() { return Err("Missing Python runtime; extract the complete portable ZIP or restore the development environment".into()); }
     fs::create_dir_all(paths::data_dir())?;
     let log = fs::OpenOptions::new().create(true).append(true).open(paths::data_dir().join("tauri-backend.log"))?;
     let port = TcpListener::bind("127.0.0.1:0")?.local_addr()?.port();
     let token = uuid::Uuid::new_v4().to_string();
-    let mut command = Command::new(python);
-    command.arg("-I").arg("-B").arg(root.join("run.py")).args(["--no-window", "--desktop", "--port", &port.to_string()])
-        .env("CLASH_STUDIO_DESKTOP_TOKEN", &token).env("CLASH_STUDIO_DATA", paths::data_dir()).current_dir(&root)
+    let executable = std::env::current_exe()?;
+    let mut command = Command::new(&executable);
+    command.arg("--native-backend").arg("--root").arg(&root)
+        .arg("--data-dir").arg(paths::data_dir()).arg("--port").arg(port.to_string())
+        .arg("--parent").arg(std::process::id().to_string())
+        .env("CLASH_STUDIO_DESKTOP_TOKEN", &token).env("CLASH_STUDIO_NATIVE_HELPER", &executable)
+        .current_dir(&root).stdin(Stdio::null())
         .stdout(Stdio::from(log.try_clone()?)).stderr(Stdio::from(log));
     #[cfg(windows)] command.creation_flags(0x08000000);
     let mut child = command.spawn()?;
@@ -274,6 +281,17 @@ fn start_backend(cancelled: &AtomicBool) -> Result<Backend, Box<dyn std::error::
 }
 
 fn main() {
+    let internal_args: Vec<String> = std::env::args().skip(1).collect();
+    if let Some(result) = clash_studio_backend::service::dispatch(&internal_args) {
+        if let Err(error) = result { eprintln!("{error}"); std::process::exit(2); }
+        return;
+    }
+    if internal_args.first().map(String::as_str) == Some("--restore-proxy") {
+        if let Err(error) = clash_studio_backend::platform::Proxy::new(&paths::data_dir()).restore() { eprintln!("{error}"); std::process::exit(2); }
+        return;
+    }
+    // Dispatch before Tauri, single-instance handling or WebView initialization.
+    #[cfg(windows)] if elevated_helper::dispatch() { return; }
     let started = Instant::now();
     #[cfg(windows)] {
         let args: Vec<String> = std::env::args().collect();
@@ -321,7 +339,7 @@ fn main() {
             }
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![backend_request, desktop_info, startup_status, system_locale, restart_elevated, quit_app, desktop::desktop_preferences, desktop::set_desktop_preferences, desktop::set_desktop_language, desktop::close_desktop, desktop::desktop_ready, desktop::tray_menu_state, desktop::tray_menu_action])
+        .invoke_handler(tauri::generate_handler![backend_request, desktop_info, startup_status, system_locale, restart_elevated, quit_app, open_subscription_folder, desktop::desktop_preferences, desktop::set_desktop_preferences, desktop::set_desktop_language, desktop::close_desktop, desktop::desktop_ready, desktop::tray_menu_state, desktop::tray_menu_action])
         .build(tauri::generate_context!()).expect("Unable to launch Clash Studio");
     app.run(|app, event| {
         if matches!(event, tauri::RunEvent::Exit) {

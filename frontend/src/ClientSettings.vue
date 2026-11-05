@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { t, message, locale } from './i18n'
 
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, useId, watch } from 'vue'
 import { Check, Copy, Download, Globe2, HardDrive, Loader2, Network, Save, Search, Square, Settings2 } from 'lucide-vue-next'
 import { api, isDesktop } from './api'
 import { saveClientSettings } from './client-settings'
@@ -22,6 +22,10 @@ const ipv6Dialog=ref<InstanceType<typeof SettingsDialog>|null>(null)
 const props=defineProps<{running:boolean;port:number;android?:boolean;validation?:boolean;coreAvailable?:boolean;viewQuery?:string}>()
 const emit=defineEmits<{notice:[message:string,error?:boolean];changed:[port:number];dirty:[value:boolean];diagnostics:[];connections:[];ready:[];viewQuery:[value:string]}>()
 const settingsQuery=ref(props.viewQuery||'')
+const networkTargetId='settings-network-slot-'+useId()
+const tabletLayout=ref(false)
+const networkBeforeAppearance=computed(()=>!!props.android&&(!tabletLayout.value||!(matches('connection')||matches('appearance'))||!(matches('network')||matches('behavior')||matches('core'))))
+let tierObserver:MutationObserver|undefined
 watch(settingsQuery,value=>emit('viewQuery',value),{flush:'sync'})
 const settingGroups=computed(()=>[
  {id:'connection',label:t('连接与代理'),keywords:[t('代理端口'),t('接管方式'),'HTTP SOCKS TUN VPN proxy port']},
@@ -50,22 +54,23 @@ async function copy(value:string,key:string){try{await navigator.clipboard.write
 function url(address:string){return `http://${address.includes(':')?'['+address+']':address}:${props.port}`}
 function date(value:string){return value?new Date(value).toLocaleString(locale.value,{hour12:false}):t("尚未安装")}
 watch(()=>props.port,value=>{if(form.value&&!dirty.value){form.value.mixed_port=value;savedForm.value=signature.value}})
-onMounted(()=>{void load().then(async()=>{await nextTick();emit('ready')});timer=setInterval(poll,1000)})
-onUnmounted(()=>{disposed=true;clearInterval(timer);clearTimeout(copyTimer)})
+onMounted(()=>{tabletLayout.value=document.documentElement.dataset.mobileTier==='tablet';tierObserver=new MutationObserver(()=>{tabletLayout.value=document.documentElement.dataset.mobileTier==='tablet'});tierObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-mobile-tier']});void load().then(async()=>{await nextTick();emit('ready')});timer=setInterval(poll,1000)})
+onUnmounted(()=>{disposed=true;tierObserver?.disconnect();clearInterval(timer);clearTimeout(copyTimer)})
 </script>
 
 <template>
   <section class="settings-finder" :aria-label="t('查找设置')"><label class="desk-search"><Search :size="16"/><input v-model="settingsQuery" type="search" :aria-label="t('搜索设置')" :placeholder="t('搜索 DNS、端口、局域网…')"/></label><nav :aria-label="t('设置快速定位')"><button v-for="group in matchingGroups" :key="group.id" class="desk-btn" @click="locate(group.id)">{{ group.label }}</button><button v-if="settingsQuery" class="desk-text-btn" @click="settingsQuery=''">{{ t('清除搜索') }}</button></nav><div v-if="settingsQuery&&matches('network')" class="settings-search-shortcuts"><button class="desk-text-btn" :disabled="!form" @click="dnsDialog?.open()">{{ t('DNS 覆写设置') }}</button><button class="desk-text-btn" :disabled="!form" @click="lanDialog?.open()">{{ t('局域网详细设置') }}</button></div><p v-if="!matchingGroups.length" role="status">{{ t('没有匹配的设置，请尝试 DNS、端口或主题') }}</p></section>
-  <div :class="['settings-layout-grid',{'single-settings-column':!(matches('connection')||matches('appearance'))||!(matches('network')||matches('behavior')||matches('core'))}]"><div v-show="matches('connection')||matches('appearance')" class="settings-left-column"><div id="settings-connection" v-show="matches('connection')" class="proxy-settings-slot"><slot name="proxy"/></div>
+  <div :class="['settings-layout-grid',{'single-settings-column':!(matches('connection')||matches('appearance'))||!(matches('network')||matches('behavior')||matches('core'))}]"><div v-show="matches('connection')||matches('appearance')||(networkBeforeAppearance&&matches('network'))" class="settings-left-column"><div id="settings-connection" v-show="matches('connection')" class="proxy-settings-slot"><slot name="proxy"/></div>
+  <div :id="networkTargetId" v-show="networkBeforeAppearance&&matches('network')" class="network-settings-target"/>
   <div id="settings-appearance" v-show="matches('appearance')" class="appearance-entries"><h2 class="settings-group-title">{{ t('外观与语言') }}</h2><slot name="language"/>
   <AppearanceSettings @notice="(message,error)=>emit('notice',message,error)"/>
-  <BackgroundSettings @notice="(message,error)=>emit('notice',message,error)"/>
+  <BackgroundSettings :android="props.android" @notice="(message,error)=>emit('notice',message,error)"/>
   </div>
-</div><div v-show="matches('network')||matches('behavior')||matches('core')" class="settings-right-column"><div class="clash-settings-slot">
+</div><div v-show="(!networkBeforeAppearance&&matches('network'))||matches('behavior')||matches('core')" class="settings-right-column"><div class="clash-settings-slot">
+  <Teleport :to="'#'+networkTargetId" :disabled="!networkBeforeAppearance" defer><div v-show="matches('network')" class="network-settings-stack">
   <div v-if="loading" class="desk-card settings-loading"><Loader2 :size="18" class="rotate"/>{{ t("读取客户端设置…") }}</div>
   <div v-else-if="error" class="desk-alert error">{{ message(error) }} <button class="desk-text-btn" @click="load">{{ t("重试") }}</button></div>
-    <template v-else-if="form">
-    <form id="settings-network" v-show="matches('network')" class="desk-card advanced-settings-card clash-settings-card" :inert="saving" @submit.prevent="save">
+    <form v-else-if="form" id="settings-network" class="desk-card advanced-settings-card clash-settings-card" :inert="saving" @submit.prevent="save">
       <div class="section-head"><div><h2>{{ t("DNS 与局域网") }}</h2><p class="small-explanation">{{ t('修改后需保存；运行中将保存并应用网络设置。') }}</p></div><Network :size="22"/></div>
       <div class="setting-row"><div><strong>{{ t("允许局域网连接") }}</strong><small>{{ t("向同网段设备提供 HTTP / SOCKS 代理。") }}</small></div><div class="setting-row-actions"><button type="button" class="desk-icon-btn" :aria-label="t('局域网详细设置')" :title="t('局域网详细设置')" @click="lanDialog?.open()"><Settings2 :size="17"/></button><button type="button" :class="['desk-switch',{on:form.allow_lan}]" role="switch" :aria-checked="form.allow_lan" :aria-label="t('允许局域网连接')" @click="form.allow_lan=!form.allow_lan"><span></span></button></div></div>
       <div class="setting-row"><div><strong>{{ t("IPv6 支持") }}</strong></div><div class="setting-row-actions"><button type="button" class="desk-icon-btn" :aria-label="t('IPv6 详细设置')" :title="t('IPv6 详细设置')" @click="ipv6Dialog?.open()"><Settings2 :size="17"/></button><button type="button" :class="['desk-switch',{on:form.ipv6}]" role="switch" :aria-checked="form.ipv6" :aria-label="t('IPv6 支持')" @click="form.ipv6=!form.ipv6"><span></span></button></div></div>
@@ -76,6 +81,8 @@ onUnmounted(()=>{disposed=true;clearInterval(timer);clearTimeout(copyTimer)})
 
       <Teleport to=".desk" defer><div v-if="dirty" class="settings-save-bar" role="status"><span>{{ t('有未保存的网络设置') }}</span><button type="button" class="desk-btn primary" :disabled="props.validation||saving||geo?.busy" @click="save"><Loader2 v-if="saving" class="rotate" :size="14"/><Save v-else :size="14"/>{{ saving?t("正在保存…"):props.running&&!props.android?t("保存并应用"):t("保存设置") }}</button></div></Teleport>
     </form>
+    </div></Teleport>
+    <template v-if="form">
     <section v-if="!props.android&&isDesktop" id="settings-behavior" v-show="matches('behavior')" class="desk-card advanced-settings-card"><h2>{{ t('应用行为') }}</h2><p class="small-explanation">{{ t('此处修改立即保存') }}</p><DesktopSettings @notice="(text,error)=>emit('notice',text,error)"/></section><div v-if="props.android" id="settings-behavior" v-show="matches('behavior')"><slot name="permissions"/></div>
     </template>
   </div>
