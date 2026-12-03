@@ -180,7 +180,7 @@ final class NativeApi {
         throw new ProfileStore.Failure(501, "此功能尚未接入安卓端；当前支持订阅管理、配置编辑与节点选择");
     }
     private JSONObject settings() throws Exception {
-        return new JSONObject().put("settings", store.settings()).put("lan_addresses", new JSONArray()).put("core_version", "Mihomo v1.19.32 · Android ARM64")
+        return new JSONObject().put("settings", store.settings()).put("lan_addresses", new JSONArray()).put("core_version", "Mihomo v1.19.34 · Android ARM64")
             .put("geodata", new JSONObject("{\"busy\":false,\"phase\":\"idle\",\"completed\":0,\"total\":0,\"file\":\"\",\"message\":\"\",\"files\":[]}"));
     }
     private static class Download {

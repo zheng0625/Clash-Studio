@@ -20,10 +20,10 @@ args = parser.parse_args()
 if args.source_archive and not args.source_archive.is_file():
     raise SystemExit('Corresponding source archive does not exist')
 ROOT=Path(__file__).resolve().parents[1]
-NAME='ClashStudio-1.4-linux-x64'
+NAME='ClashStudio-1.5-linux-x64'
 if args.label:
     if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*',args.label):raise SystemExit('Invalid build label')
-    NAME=f'ClashStudio-1.4-{args.label}-linux-x64'
+    NAME=f'ClashStudio-1.5-{args.label}-linux-x64'
 OUT=(args.output_dir or ROOT/'artifacts/releases')/NAME
 archive=OUT.parent/(NAME+'.tar.gz')
 if sys.platform!='linux' or OUT.exists() or archive.exists():
@@ -41,7 +41,7 @@ for name in ['mihomo-linux-amd64','linux-core-source.json']:
     shutil.copy2(ROOT/'bin'/name,OUT/'bin'/name)
 (OUT/'bin/mihomo-linux-amd64').chmod(0o755)
 shutil.copytree(ROOT/'bin/geodata',OUT/'bin/geodata')
-(OUT/'portable.json').write_text(json.dumps({'version':'1.4.0','architecture':'linux-x64','backend':'rust','data':'data','build_channel':'test' if args.label else 'release','build_label':args.label},indent=2)+'\n')
+(OUT/'portable.json').write_text(json.dumps({'version':'1.5.0','architecture':'linux-x64','backend':'rust','data':'data','build_channel':'test' if args.label else 'release','build_label':args.label},indent=2)+'\n')
 for name,body in [('Start.sh','exec "$root/ClashStudio" "$@"'),('Stop.sh','exec "$root/ClashStudio" --quit "$@"')]:
     (OUT/name).write_text('#!/bin/sh\nset -eu\nroot=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)\n'+body+'\n');(OUT/name).chmod(0o755)
 shutil.copy2(ROOT/'docs/linux-preview.md',OUT/'Linux测试说明.md')
@@ -55,7 +55,7 @@ with zipfile.ZipFile(source,'w',zipfile.ZIP_DEFLATED,strict_timestamps=False) as
 if args.source_archive:
     shutil.copy2(args.source_archive, source)
 entries=[{'path':str(p.relative_to(OUT)),'bytes':p.stat().st_size,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for p in sorted(OUT.rglob('*')) if p.is_file()]
-(OUT/'manifest.json').write_text(json.dumps({'version':'1.4.0','files':entries,'platform':'linux-x64','baseline':'Ubuntu 22.04'},indent=2)+'\n')
+(OUT/'manifest.json').write_text(json.dumps({'version':'1.5.0','files':entries,'platform':'linux-x64','baseline':'Ubuntu 22.04'},indent=2)+'\n')
 with tarfile.open(archive,'w:gz') as tar:tar.add(OUT,arcname=NAME)
 digest=hashlib.sha256(archive.read_bytes()).hexdigest()
 archive.with_name(archive.name+'.sha256').write_text(digest+'  '+archive.name+'\n')

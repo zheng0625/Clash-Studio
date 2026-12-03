@@ -2,7 +2,7 @@
 <h1 align="center">Clash Studio</h1>
 <p align="center">Project maintenance and code contributions: <a href="https://github.com/zheng0625">zheng0625</a></p>
 <p align="center">Precise routing. Thoughtful desktop design.</p>
-<p align="center"><a href="https://github.com/zheng0625/Clash-Studio/releases/tag/v1.4">Download for Windows / Linux / Android</a> · <a href="README.md">简体中文</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="LICENSE">GPL-3.0</a></p>
+<p align="center"><a href="https://github.com/zheng0625/Clash-Studio/releases/tag/v1.5">Download for Windows / Linux / Android</a> · <a href="README.md">简体中文</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="LICENSE">GPL-3.0</a></p>
 
 **Clash Studio is a Windows / Linux Mihomo desktop client focused on visual subscription editing, reusable routing modules and precise routing, with a customizable desktop interface.**
 
@@ -73,14 +73,14 @@ Windows supports system proxy and TUN with an on-demand administrator helper. Th
 
 ## Download 1.4
 
-Current version: **1.4** (application version `1.4.0`), integrating the native Rust desktop backend, Linux PSS memory reporting, compact desktop layouts and Android themed menus, search and background previews. TUN strict mode and DNS leak prevention remain available. See the [changelog](CHANGELOG.md) for validation boundaries.
+Current version: **1.5** (application version `1.5.0`), integrating the native Rust desktop backend, Linux PSS memory reporting, compact desktop layouts and Android themed menus, search and background previews. TUN strict mode and DNS leak prevention remain available. See the [changelog](CHANGELOG.md) for validation boundaries.
 
 | Package | Download | Application data |
 | --- | --- | --- |
-| Windows x64 portable | [ZIP](https://github.com/zheng0625/Clash-Studio/releases/download/v1.4/ClashStudio-1.4-portable-windows-x64.zip) | Adjacent `data/` |
-| Windows x64 installer | [EXE](https://github.com/zheng0625/Clash-Studio/releases/download/v1.4/ClashStudio-1.4-setup-windows-x64.exe) | `%LOCALAPPDATA%\ClashStudio` |
-| Android arm64-v8a | [APK](https://github.com/zheng0625/Clash-Studio/releases/download/v1.4/ClashStudio-1.4-android-arm64-v8a.apk) | App private storage; export settings and uninstall the old debug build first |
-| Linux x64 | [tar.gz](https://github.com/zheng0625/Clash-Studio/releases/download/v1.4/ClashStudio-1.4-linux-x64.tar.gz) | Adjacent `data/`, or `--data-dir` |
+| Windows x64 portable | [ZIP](https://github.com/zheng0625/Clash-Studio/releases/download/v1.5/ClashStudio-1.5-portable-windows-x64.zip) | Adjacent `data/` |
+| Windows x64 installer | [EXE](https://github.com/zheng0625/Clash-Studio/releases/download/v1.5/ClashStudio-1.5-setup-windows-x64.exe) | `%LOCALAPPDATA%\ClashStudio` |
+| Android arm64-v8a | [APK](https://github.com/zheng0625/Clash-Studio/releases/download/v1.5/ClashStudio-1.5-android-arm64-v8a.apk) | App private storage; export settings and uninstall the old debug build first |
+| Linux x64 | [tar.gz](https://github.com/zheng0625/Clash-Studio/releases/download/v1.5/ClashStudio-1.5-linux-x64.tar.gz) | Adjacent `data/`, or `--data-dir` |
 
 Extract the entire Windows ZIP and run `ClashStudio.exe`, or use the installer. On Linux, extract and run `./Start.sh`. The Linux package uses an Ubuntu 22.04 x64 baseline . See the [Linux guide](docs/linux-preview.md).
 

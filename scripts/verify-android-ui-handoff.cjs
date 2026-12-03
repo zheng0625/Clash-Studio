@@ -57,13 +57,12 @@ const path=require('node:path')
           item.pages[id].compactHeight=compactHeight
           assert.equal(await page.locator('.delay-toolbar').isVisible(),false)
           await page.locator('.delay-fab').click()
-          assert.equal(await page.locator('.delay-toolbar').isVisible(),true)
-          await page.evaluate(()=>window.dispatchEvent(new Event('clash-android-back',{cancelable:true})))
           assert.equal(await page.locator('.delay-toolbar').isVisible(),false)
+          await page.waitForFunction(()=>{
+            const labels=Array.from(document.querySelectorAll('.node-delay')).map(el=>el.textContent||'')
+            return labels.length>0&&labels.filter(text=>/\d+\s*ms/.test(text)).length>=2
+          })
           assert.equal(await page.locator('.desk').getAttribute('data-ui-page'),'proxies')
-          await page.locator('.delay-fab').click()
-          await page.locator('.delay-fab').click()
-          assert.equal(await page.locator('.delay-toolbar').isVisible(),false)
         }
         if(id==='settings'){
           await page.getByRole('searchbox',{name:'搜索设置',exact:true}).fill('DNS')

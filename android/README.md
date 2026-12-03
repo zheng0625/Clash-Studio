@@ -23,7 +23,7 @@ Gradle Wrapper 已升级到 9.8.2，修复 Windows 中文目录下测试工作�
 - 订阅保存、手动刷新、改名和删除；下载上限 8 MB，HTTPS 重定向和超时限制。
 - 节点展示与排除、节点及策略组重命名、组成员和规则编辑、草稿检查、保存、历史查看与恢复。
 - 节点选择保存在手机，刷新与应用进程重启后仍保留。
-- ARM64 Mihomo v1.19.32；Android VpnService 系统授权、前台服务、通知停止、gVisor TCP/UDP 接管。
+- ARM64 Mihomo v1.19.34；Android VpnService 系统授权、前台服务、通知停止、gVisor TCP/UDP 接管。
 - 规则 / 全局 / 直连、运行中切换节点与 GLOBAL 出口、真实连接与流量累计、出口 IP 查询。
 - 节点 HTTP 延迟测速：VPN 运行时复用内核；停止时按需启动回环测速内核，空闲两分钟回收。
 - 代理端口、DNS、IPv6 偏好在下次应用配置时生效；YAML 通过系统文件保存器导出。
@@ -46,7 +46,7 @@ AndroidX 与 SnakeYAML 的许可随 APK 放在 `assets/licenses/`。
 
 ## 内核与 VPN
 
-JNI 库固定 libmihomo-android v0.3.11（bridge ABI 3），Mihomo v1.19.32。
+JNI 库固定 libmihomo-android v0.3.14（bridge ABI 3），Mihomo v1.19.34。
 Gradle 首次构建自动下载 AAR，核对固定 SHA-256；仅打包 arm64-v8a。
 两份原生库均按 16 KiB ELF 页面边界构建；许可和源码链接随 APK 提供。
 源码提交与依赖记录见 [VPN 开发记录](../docs/android-vpn.md)。

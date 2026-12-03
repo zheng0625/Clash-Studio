@@ -1,6 +1,6 @@
 # Linux x64 使用指南 · 1.3 / 当前测试构建
 
-当前 Rust 桌面测试包以 Ubuntu 22.04 x64 为构建基线，附带原生后端、Mihomo v1.19.33 和四项 GeoData，无需安装 Node、Rust 或 Python。独立测试包文件名包含测试标签，程序版本保持 1.3.0；旧公开发行包的 Python 依赖说明仅适用于旧包。
+当前 Rust 桌面测试包以 Ubuntu 22.04 x64 为构建基线，附带原生后端、Mihomo v1.19.34 和四项 GeoData，无需安装 Node、Rust 或 Python。独立测试包文件名包含测试标签，程序版本保持 1.3.0；旧公开发行包的 Python 依赖说明仅适用于旧包。
 
 ## 安装与启动
 

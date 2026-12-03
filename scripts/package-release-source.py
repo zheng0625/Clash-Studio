@@ -5,7 +5,7 @@ from pathlib import Path
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '1.4'
+VERSION = '1.5'
 OUTPUT = ROOT / 'artifacts/releases' / f'ClashStudio-{VERSION}-source.zip'
 DIRECTORIES = [
     'server', 'vendor/app', 'vendor/examples', 'frontend/src', 'frontend/public', 'frontend/tests',
@@ -43,9 +43,9 @@ def main():
             if path.suffix in {'.pyc', '.jks', '.keystore', '.p12', '.key', '.exe', '.dll', '.aar'} or path.name.startswith('.env') or path.name == 'local.properties':
                 continue
             data = path.read_bytes()
-            archive.writestr('ClashStudio-1.4/' + relative.as_posix(), data)
+            archive.writestr('ClashStudio-1.5/' + relative.as_posix(), data)
             entries.append({'path': relative.as_posix(), 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()})
-        archive.writestr('ClashStudio-1.4/SOURCE-MANIFEST.json', json.dumps({'version': '1.4.0', 'files': entries}, ensure_ascii=False, indent=2))
+        archive.writestr('ClashStudio-1.5/SOURCE-MANIFEST.json', json.dumps({'version': '1.5.0', 'files': entries}, ensure_ascii=False, indent=2))
     with zipfile.ZipFile(OUTPUT) as archive:
         if archive.testzip() is not None:
             raise SystemExit('Source archive integrity check failed')

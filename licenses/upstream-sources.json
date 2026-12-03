@@ -1,7 +1,7 @@
 [
   {
     "file": "Mihomo-GPL-3.0.txt",
-    "url": "https://raw.githubusercontent.com/MetaCubeX/mihomo/v1.19.33/LICENSE",
+    "url": "https://raw.githubusercontent.com/MetaCubeX/mihomo/v1.19.34/LICENSE",
     "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
   },
   {
@@ -35,8 +35,8 @@
     "sha256": "183adac21e7d96c508c8fd34d394b7b6708bc81564ad1bad61ab66143a008cd2"
   },
   {
-    "file": "../source/mihomo-v1.19.33-source.tar.gz",
-    "url": "https://codeload.github.com/MetaCubeX/mihomo/tar.gz/refs/tags/v1.19.33",
-    "sha256": "e7c596b37ff27ec487d19b1920f73e0c97a78067ea35766530ee9659ade72711"
+    "file": "../source/mihomo-v1.19.34-source.tar.gz",
+    "url": "https://codeload.github.com/MetaCubeX/mihomo/tar.gz/refs/tags/v1.19.34",
+    "sha256": "e3284a44f1052f1c454c90d418faa244516c2470bf232b455ea18fc4f5fa6028"
   }
 ]

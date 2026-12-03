@@ -124,6 +124,7 @@ async function measure(names:string[]){
   await Promise.all(Array.from({length:Math.min(4,unique.length)},worker))
   if(run===sequence){testing.value=false;const passed=unique.filter(name=>results.value[name]?.status==='ok').length;emit('notice',t("测速完成：{0} 个可达，{1} 个未成功", [passed, unique.length-passed]))}
 }
+async function testAll(){if(testing.value){cancel();return}await measure(allNodes.value)}
 async function loadProviders(){if(testing.value||inFlight.value)return;inFlight.value++;try{await api('/api/client/probe/prepare','POST',{profile_id:props.profileId});emit('refresh')}catch(error){emit('notice',(error as Error).message,true)}finally{inFlight.value--}}
 function label(name:string){const value=results.value[name];if(!value)return t("未测速");return value.status==='queued'?t("等待"):value.status==='testing'?t("测速中"):value.status==='ok'?`${value.delay_ms} ms`:value.status==='cancelled'?t("已取消"):value.status==='failed'?t('请求失败'):t("超时 / 不可达")}
 function color(name:string){const value=results.value[name];if(value?.status==='unreachable'||value?.status==='failed')return 'unreachable';if(value?.status!=='ok')return '';return (value.delay_ms||0)<200?'fast':(value.delay_ms||0)<600?'medium':'slow'}
@@ -160,5 +161,5 @@ onUnmounted(()=>{persistResults();clearTimeout(saveTimer);cancel()})
   <div v-if="!groups.length" class="desk-card desk-empty"><Gauge :size="32"/><p>{{ t("当前运行配置没有代理组。") }}</p></div>
   <details v-if="props.benchmarkAvailable!==false" class="benchmark-help"><summary>{{ props.live?t('正在查看运行配置'):t('正在查看所选订阅 · 下次启动生效') }} · {{ t('测速说明') }}</summary><p class="page-caption delay-caption">{{ t("{0}测速为 HTTP 延迟，受当前网络路径影响。独立测速内核空闲两分钟自动关闭。", [props.live?t("当前节点来自运行配置。"):t("当前节点来自所选订阅的已发布配置；测速按需使用独立内核，不开启系统代理或 TUN。")]) }}</p></details>
   <!-- Keep fixed controls outside the transformed page stage during transitions. -->
-  <Teleport to=".desk" defer><button v-if="props.benchmarkAvailable!==false" type="button" class="delay-fab" :aria-expanded="benchmarkOpen" :aria-label="testing?t('取消测速'):t('测速选项')" @click="toggleBenchmark"><Loader2 v-if="testing" class="rotate" :size="20"/><Zap v-else :size="20"/><span>{{ testing?t('取消测速'):t('测速') }}</span><span v-if="testing" class="delay-fab-count">{{ completed }}/{{ total }}</span></button></Teleport>
+  <Teleport to=".desk" defer><button v-if="props.benchmarkAvailable!==false" type="button" class="delay-fab" :disabled="!testing&&(props.busy||inFlight>0||!allNodes.length)" :aria-label="testing?t('取消测速'):t('全部测速')" @click="testAll"><Loader2 v-if="testing" class="rotate" :size="20"/><Zap v-else :size="20"/><span>{{ testing?t('取消测速'):t('测速') }}</span><span v-if="testing" class="delay-fab-count">{{ completed }}/{{ total }}</span></button></Teleport>
 </template>

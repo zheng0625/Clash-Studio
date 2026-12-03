@@ -14,12 +14,12 @@ Apache License 2.0 (Apache-2.0.txt).
 JUnit and org.json:json are used only for local JVM tests and are not packaged
 as application dependencies. Android supplies its own org.json implementation.
 
-Mihomo v1.19.32 + libmihomo-android v0.3.11 (bridge ABI 3)
-https://github.com/MetaCubeX/mihomo/tree/v1.19.32
-https://github.com/oviron/libmihomo-android/tree/5acd6a9ebf7946e18c8f0feaf8302fedf4ebb17d
+Mihomo v1.19.34 + libmihomo-android v0.3.14 (bridge ABI 3)
+https://github.com/MetaCubeX/mihomo/tree/v1.19.34
+https://github.com/oviron/libmihomo-android/tree/1fc10afa1fcd545ee8ddcfbd82b8dbdc7f34e0e6
 Copyright Mihomo contributors, oviron and upstream bridge contributors.
 GPL-3.0; see libmihomo-android-GPL-3.0.txt and GPL-3.0.txt.
-AAR SHA-256: 01bc41748840c8200bbaf08c044ba8704e35303a3179b75a3cce8517c8944251
+AAR SHA-256: 7c3a68a4ef9afcb5018e167dc70fba7485652d0a0e29ba006703cf00fed9e230
 Source and build instructions: linked source tree, build-native.sh and MAINTENANCE.md.
 Go dependency records: src/main/jni/core/go.mod and go.sum.
 

@@ -25,6 +25,60 @@
 .desk .proxy-settings-card>.config-actions{display:flex;justify-content:flex-start;align-items:center;flex-wrap:wrap;gap:10px;margin-top:18px;padding-top:16px;border-top:1px solid var(--client-border)}
 .desk .proxy-settings-card>.config-actions>.desk-btn{margin:0;min-height:38px;padding:9px 16px}
 .desk .proxy-settings-card>.config-actions>.desk-btn{flex:none;width:auto}
+
+.desk .desktop-proxy-card{container-type:inline-size;padding:16px}
+.desk .desktop-proxy-card>.section-head{margin:0 0 16px;gap:8px}
+.desktop-proxy-status{
+  padding:3px 8px;
+  border:1px solid var(--client-border);
+  border-radius:999px;
+  color:var(--client-secondary);
+  font-size:12px;
+  text-align:center;
+}
+.desktop-proxy-fields{display:grid;gap:8px}
+.desktop-proxy-row{
+  display:grid;
+  grid-template-columns:minmax(90px, 32%) minmax(0, 1fr);
+  align-items:center;
+  gap:8px;
+  min-width:0;
+  font-size:13px;
+}
+.desk .desktop-proxy-row>select{width:100%;min-height:38px;padding-block:6px}
+.desktop-proxy-modes{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:2px;
+  padding:2px;
+  border:1px solid var(--client-border);
+  border-radius:8px;
+}
+.desktop-proxy-modes>button{
+  min-height:36px;
+  padding:4px 6px;
+  border:1px solid transparent;
+  border-radius:6px;
+  background:transparent;
+  overflow-wrap:anywhere;
+}
+.desktop-proxy-modes>button[aria-pressed=true]{
+  background:var(--client-control-selected,var(--client-surface));
+  border-color:var(--client-accent);
+}
+.desktop-proxy-permission,.desktop-proxy-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.desktop-proxy-permission,.desktop-proxy-note{font-size:12px;color:var(--client-secondary)}
+.desktop-proxy-warning{color:var(--client-text);font-weight:600}
+.desktop-proxy-addresses{margin-top:16px;padding-top:16px;border-top:1px solid var(--client-border)}
+.desktop-proxy-port{display:grid;gap:6px;margin:0}
+.desk .desktop-proxy-card .desktop-proxy-port .proxy-port-controls{margin:0;flex-wrap:wrap}
+.desk .desktop-proxy-card :is(.desktop-proxy-actions,.desktop-proxy-permission,.desktop-proxy-port) .desk-btn{min-height:38px;padding:6px 10px;white-space:normal}
+.desktop-proxy-actions{margin-top:16px}
+.desktop-proxy-actions>.desktop-proxy-note{flex-basis:100%}
+.desk .desktop-proxy-card .desk-alert{margin:8px 0 0}
+@container (max-width:350px){
+  .desktop-proxy-row{grid-template-columns:minmax(0,1fr);gap:4px}
+}
 .desk .language-settings{padding:14px 24px}
 .desk .language-settings .desk-field{margin:0}
 .desk .embedded-desktop-settings{margin:0 0 16px;padding:0;border:0;background:transparent;box-shadow:none}

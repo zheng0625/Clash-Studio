@@ -5,7 +5,7 @@ Android Studio 工程保持在 `android/`，使用其 JBR 25 和项目 Gradle Wr
 
 ## 实现
 
-- 固定 Mihomo v1.19.32，libmihomo-android v0.3.11，JNI bridge ABI 3。
+- 固定 Mihomo v1.19.34，libmihomo-android v0.3.14，JNI bridge ABI 3。
 - `CoreRuntime` 串行管理初始化、配置应用、节点切换、路由模式、停止与测速内核所有权。
 - `ClashVpnService` 管理系统 VPN 授权后的前台服务、TUN fd、通知停止和系统撤销清理。
 - gVisor 用户空间协议栈转发 TCP / UDP；核心出站 socket 由 VpnService.protect 防止回环。
@@ -30,10 +30,10 @@ Manifest 仅对这一服务抑制 Lint 的 exact-alarm 权限误报，不添加�
 已保存节点选择在内核启动后的恢复、测速失败清理、停止后的计数冻结。
 没有执行快照中的全文件覆盖脚本来覆盖后续修复。
 
-真机发现 Mihomo v1.19.32 的 `listener.Cleanup()` 只关闭 TUN，
+真机回归在 Mihomo v1.19.32 上发现 `listener.Cleanup()` 只关闭 TUN，
 所以仅调用 JNI `stopListener` 或 `stopTun` 不足以释放 mixed 监听。
-现在先把 mixed-port 设为 0 并让内核重建监听，再关闭 TUN / 连接。
-参考：[固定版本 listener 源码](https://github.com/MetaCubeX/mihomo/blob/v1.19.32/listener/listener.go)。
+现在先把 mixed-port 设为 0 并让内核重建监听，再关闭 TUN / 连接；升级到 v1.19.34 后仍保留该释放步骤，待真机复验。
+参考：[v1.19.32 listener 源码](https://github.com/MetaCubeX/mihomo/blob/v1.19.32/listener/listener.go)。
 
 Mixed 协议栈在本机回归中出现不稳定，安卓当前固定使用通过真机回归的 gVisor。
 不将桌面 TUN 的权限与网卡配置直接移植到安卓。
@@ -64,12 +64,20 @@ APK 大小 19,226,883 字节，versionCode 4，SHA-256：
 
 ## 固定依赖与边界
 
-AAR SHA-256：`01bc41748840c8200bbaf08c044ba8704e35303a3179b75a3cce8517c8944251`。
-库源码提交：`5acd6a9ebf7946e18c8f0feaf8302fedf4ebb17d`。
-源码与构建方法：[libmihomo-android 固定提交](https://github.com/oviron/libmihomo-android/tree/5acd6a9ebf7946e18c8f0feaf8302fedf4ebb17d)。
+AAR SHA-256：`7c3a68a4ef9afcb5018e167dc70fba7485652d0a0e29ba006703cf00fed9e230`。
+库源码提交：`1fc10afa1fcd545ee8ddcfbd82b8dbdc7f34e0e6`。
+源码与构建方法：[libmihomo-android 固定提交](https://github.com/oviron/libmihomo-android/tree/1fc10afa1fcd545ee8ddcfbd82b8dbdc7f34e0e6)。
 Gradle 自动下载并核对固定哈希；GPL 与 Apache 许可和来源记录随 APK 提供。
 
 当前是开发包，尚未验收长期待机、蜂窝/Wi-Fi 切换、全部协议与机型兼容性。
 不支持分应用 VPN、Always-on / 开机启动、自动刷新、模块、AI 或订阅发布服务。
 Android 13+ 可绕过私有 IPv4 局域网；较早系统仍通过规则处理局域网流量。
 出口 IP 查询暂不返回归属地，不支持外部文件路径 Provider。
+
+## 内核升级验证（2026-11-20）
+
+- 依赖由 libmihomo-android v0.3.11（Mihomo v1.19.32）升级到 v0.3.14（Mihomo v1.19.34）；bridge ABI 仍为 3，JNI 包装类的类列表与方法描述符与 v0.3.11 逐项比对一致。
+- 新 AAR 的 arm64-v8a / x86_64 原生库 PT_LOAD 仍为 16 KiB 对齐，armeabi-v7a 保持 4 KiB，与升级前一致；APK 仅打包 arm64-v8a。
+- `assembleDebug`、43 项 JVM 单元测试与 `lintDebug` 通过；lint 为 0 error / 12 warning，警告集合与升级前相同。
+- APK 19,888,049 字节，包内 `libclash.so` 自报 Mihomo v1.19.34，仅含 arm64-v8a 的 `libclash.so` / `libmihomo-jni.so`，内置更新日志包含本条升级记录。
+- 未执行真机 VPN 联网、长期待机、跨网络切换及全部协议兼容性复测；构建与单元测试通过不代表这些验收完成。

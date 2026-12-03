@@ -7,7 +7,6 @@ export const androidCatalogue:CatalogueEntry[]=[
  {...block('android-navigation','安卓底部导航','home','.mobile-navigation','Client.vue'),group:'公共框架'},
  {...block('android-heading','移动页面标题','home','.desk-page-heading','Client.vue'),group:'公共框架'},
  block('android-delay','浮动测速按钮','proxies','.delay-fab','ProxyPanel.vue'),
- block('android-benchmark','节点延迟测速面板','proxies','.delay-toolbar','ProxyPanel.vue',[{selector:'.delay-fab'}]),
  {...block('routing-list','精确分流规则列表','routing','.android-routing','AndroidRouting.vue'),states:['正常','空列表','加载中','读取失败','大量规则']},
  block('routing-pagination','规则分页与每页条数','routing','.routing-page-size','AndroidRouting.vue'),
  block('routing-filters','规则搜索与筛选','routing','.routing-filters','AndroidRouting.vue'),

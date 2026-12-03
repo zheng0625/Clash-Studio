@@ -6,7 +6,7 @@ from pathlib import Path
 import urllib.request
 
 root=Path(__file__).resolve().parents[1]
-version='v1.19.33'
+version='v1.19.34'
 request=urllib.request.Request(f'https://api.github.com/repos/MetaCubeX/mihomo/releases/tags/{version}',headers={'User-Agent':'ClashStudio-build'})
 with urllib.request.urlopen(request,timeout=90) as response:
     release=json.load(response)

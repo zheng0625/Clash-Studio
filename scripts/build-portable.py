@@ -15,7 +15,7 @@ import sys
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = 'ClashStudio-1.4-portable-windows-x64'
+NAME = 'ClashStudio-1.5-portable-windows-x64'
 RELEASES = ROOT / 'artifacts' / 'releases'
 OUT = RELEASES / NAME
 ZIP = RELEASES / (NAME + '.zip')
@@ -36,7 +36,7 @@ def main(*, label='', output_dir=None, source_archive=None, windows_helper='nati
     if label and not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*', label):
         raise SystemExit('Build label must contain only letters, digits, dots, underscores and hyphens.')
     if label:
-        NAME = f'ClashStudio-1.4-{label}-portable-windows-x64'
+        NAME = f'ClashStudio-1.5-{label}-portable-windows-x64'
     if output_dir:
         RELEASES = Path(output_dir).resolve()
     OUT, ZIP = RELEASES / NAME, RELEASES / (NAME + '.zip')
@@ -85,12 +85,12 @@ def main(*, label='', output_dir=None, source_archive=None, windows_helper='nati
         copy(ROOT / name, OUT / name)
     for name in ['README.md', 'README.en.md', 'BUILDING.md', 'CHANGELOG.md']:
         copy(ROOT / name, OUT / name)
-    (OUT / 'portable.json').write_text(json.dumps({'version': '1.4.0', 'architecture': 'windows-x64', 'backend': 'rust', 'data': 'data', 'webview2': 'system runtime required', 'build_channel': 'test' if label else 'release', 'build_label': label, 'windows_helper':windows_helper}, indent=2), encoding='utf-8')
+    (OUT / 'portable.json').write_text(json.dumps({'version': '1.5.0', 'architecture': 'windows-x64', 'backend': 'rust', 'data': 'data', 'webview2': 'system runtime required', 'build_channel': 'test' if label else 'release', 'build_label': label, 'windows_helper':windows_helper}, indent=2), encoding='utf-8')
     if label:
-        (OUT / 'TEST-BUILD.txt').write_text(f'Clash Studio 1.4.0 test build: {label}\nIncludes the current frontend and backend sources.\nUse a separate extracted folder for testing. Application data stays in this folder.\nSee the adjacent BUILD-REPORT.json for verification results.\n', encoding='utf-8')
+        (OUT / 'TEST-BUILD.txt').write_text(f'Clash Studio 1.5.0 test build: {label}\nIncludes the current frontend and backend sources.\nUse a separate extracted folder for testing. Application data stays in this folder.\nSee the adjacent BUILD-REPORT.json for verification results.\n', encoding='utf-8')
     (OUT / '管理员启动.cmd').write_text('@echo off\r\npowershell.exe -NoProfile -Command "Start-Process -FilePath \'%~dp0ClashStudio.exe\' -WorkingDirectory \'%~dp0\' -Verb RunAs"\r\n', encoding='utf-8')
     (OUT / '恢复系统代理.cmd').write_text('@echo off\r\n"%~dp0ClashStudio.exe" --restore-proxy\r\npause\r\n', encoding='utf-8')
-    (OUT / '使用说明.txt').write_text('''Clash Studio 1.4 Portable · Windows x64
+    (OUT / '使用说明.txt').write_text('''Clash Studio 1.5 Portable · Windows x64
 
 Quick start: extract the entire ZIP, then run ClashStudio.exe. Keep all folders together.
 Language: Settings and logs > Settings > Interface language (Follow system / 简体中文 / English).
@@ -128,7 +128,7 @@ WebView2官方说明：https://learn.microsoft.com/microsoft-edge/webview2/conce
             archive.write(ROOT / name, name)
     if source_archive:
         shutil.copy2(source_archive, source_zip)
-    manifest = {'version': '1.4.0', 'build_channel': 'test' if label else 'release', 'build_label': label, 'typecheck': 'passed', 'frontend_build': 'passed', 'rust_build': 'passed', 'device_acceptance': 'See the release BUILD-REPORT for user-reported and automated validation', 'files': [{'path': path.relative_to(OUT).as_posix(), 'bytes': path.stat().st_size, 'sha256': digest(path)} for path in sorted(OUT.rglob('*')) if path.is_file()]}
+    manifest = {'version': '1.5.0', 'build_channel': 'test' if label else 'release', 'build_label': label, 'typecheck': 'passed', 'frontend_build': 'passed', 'rust_build': 'passed', 'device_acceptance': 'See the release BUILD-REPORT for user-reported and automated validation', 'files': [{'path': path.relative_to(OUT).as_posix(), 'bytes': path.stat().st_size, 'sha256': digest(path)} for path in sorted(OUT.rglob('*')) if path.is_file()]}
     (OUT / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding='utf-8')
     with zipfile.ZipFile(ZIP, 'w', zipfile.ZIP_DEFLATED, compresslevel=6, strict_timestamps=False) as archive:
         for path in sorted(OUT.rglob('*')):

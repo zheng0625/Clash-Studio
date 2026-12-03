@@ -8,8 +8,8 @@
 :root:not([data-mobile-tier]) .desk[data-ui-page] .desk-search input:focus-visible{outline:none;box-shadow:none}
 /* Five-digit ports need a bounded field; address rows follow their text height. */
 :root:not([data-mobile-tier]) .desk[data-ui-page] .proxy-settings-card .proxy-port-controls{gap:8px;margin-top:0;flex-wrap:wrap}
-:root:not([data-mobile-tier]) .desk[data-ui-page] .proxy-settings-card .proxy-port-controls input{flex:0 1 104px;width:104px;min-width:80px;height:34px;min-height:34px;padding:6px 10px;font-size:13px;line-height:20px;font-variant-numeric:tabular-nums}
-:root:not([data-mobile-tier]) .desk[data-ui-page] .proxy-settings-card .proxy-port-controls .desk-btn{min-height:34px;padding:6px 10px;font-size:12px;line-height:20px}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .proxy-settings-card .proxy-port-controls input{flex:0 1 104px;width:104px;min-width:80px;height:38px;min-height:38px;padding:6px 10px;font-size:13px;line-height:20px;font-variant-numeric:tabular-nums}
+:root:not([data-mobile-tier]) .desk[data-ui-page] .proxy-settings-card .proxy-port-controls .desk-btn{min-height:38px;padding:6px 10px;font-size:12px;line-height:20px}
 :root:not([data-mobile-tier]) .desk[data-ui-page] .proxy-settings-card .proxy-address{display:flex;align-items:center;flex-wrap:nowrap;gap:8px;min-height:36px;padding:4px 10px;border-radius:8px;margin:0}
 :root:not([data-mobile-tier]) .desk[data-ui-page] .proxy-settings-card .proxy-address code{flex:1;min-width:0;font-size:12px;line-height:18px;overflow-wrap:anywhere}
 :root:not([data-mobile-tier]) .desk[data-ui-page] .proxy-settings-card .proxy-address .desk-text-btn{flex-shrink:0;min-height:26px;padding:3px 0;font-size:12px;line-height:18px}

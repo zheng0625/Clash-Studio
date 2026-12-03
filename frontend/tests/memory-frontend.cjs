@@ -187,6 +187,26 @@ test('proxy panel pages each group and applies a strict global render budget',as
   assert.deepEqual(budget(400,5),{rendered:300,empty:100,items:400})
 })
 
+test('floating proxy test button measures all nodes without opening the options panel',async()=>{
+  const calls=[]
+  const api=async(path,method,body)=>{
+    calls.push({path,body})
+    return {name:body.name,endpoint:body.endpoint,status:'ok',delay_ms:100,checked_at:new Date().toISOString()}
+  }
+  const panel=setup('ProxyPanel.vue',proxyProps(proxyFixture(1,3)),api,
+    'testAll,testing,results,allNodes,inFlight,benchmarkOpen,completed,total')
+  try{
+    assert.equal(panel.benchmarkOpen.value,false)
+    await panel.testAll()
+    assert.equal(panel.testing.value,false)
+    assert.equal(panel.benchmarkOpen.value,false)
+    assert.equal(calls.filter(call=>call.path==='/api/client/runtime/delay').length,3)
+    for(const name of panel.allNodes.value)assert.equal(panel.results.value[name].status,'ok')
+    assert.equal(panel.completed.value,3)
+    assert.equal(panel.total.value,3)
+  }finally{panel.dispose()}
+})
+
 test('network dashboard slows sampling outside the overview page',async()=>{
   const delays=[]
   const clock={setTimeout:(fn,ms)=>{delays.push(ms);return 1}}

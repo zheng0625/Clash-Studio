@@ -14,7 +14,7 @@ The desktop runtime now links the Rust backend in src-tauri/backend. It uses ser
 
 - Tauri 2 and its plugins: MIT OR Apache-2.0. Upstream: https://github.com/tauri-apps/tauri. Bundled notices are under licenses/rust, with the MIT text also under licenses/Tauri-MIT.txt.
 - Clash / Dreamacro and contributors: the original configuration, rule and proxy ecosystem on which the Clash-compatible ecosystem is based. Mihomo is the actual bundled core in this release.
-- Mihomo v1.19.33, unmodified official Windows and Linux amd64 compatible binaries: GPL-3.0. Upstream: https://github.com/MetaCubeX/mihomo/tree/v1.19.33. Its license is included as licenses/Mihomo-GPL-3.0.txt and the corresponding upstream source archive is provided as the release attachment mihomo-v1.19.33-source.tar.gz. The downloaded binary archive digest is recorded in bin/source.json (Windows) and bin/linux-core-source.json (Linux).
+- Mihomo v1.19.34, unmodified official Windows and Linux amd64 compatible binaries: GPL-3.0. Upstream: https://github.com/MetaCubeX/mihomo/tree/v1.19.34. Its license is included as licenses/Mihomo-GPL-3.0.txt and the corresponding upstream source archive is provided as the release attachment mihomo-v1.19.34-source.tar.gz. The downloaded binary archive digest is recorded in bin/source.json (Windows) and bin/linux-core-source.json (Linux).
 - Wintun 0.14.1: Copyright WireGuard LLC. Source: https://www.wintun.net/builds/wintun-0.14.1.zip. The official DLL is bundled unmodified and its distributed license is in licenses/Wintun-LICENSE.txt.
 - Python 3.12 on Windows and Python 3.10 on Linux: PSF license; bundled notices are in runtime/python/LICENSE.txt (Windows) or runtime/python/Python-COPYRIGHT.txt (Linux). Package licenses are retained in the bundled site-packages dist-info directories; versions are in requirements.lock.txt.
 - NSIS: the Windows installer is generated using NSIS. Its license notice is provided in licenses/NSIS-COPYING.txt. https://nsis.sourceforge.io/License
@@ -89,12 +89,25 @@ https://bitbucket.org/snakeyaml/snakeyaml 。AndroidX WebKit / Activity 同样�
 Apache License 2.0。许可正文随 APK 放在 `assets/licenses/`。
 `org.json:json` 与 JUnit 仅供 JVM 单元测试，不作为应用依赖打入 APK。
 
-Android ARM64 内核使用 Mihomo v1.19.32，JNI 包装库为 libmihomo-android v0.3.11（GPL-3.0），
-固定提交 `5acd6a9ebf7946e18c8f0feaf8302fedf4ebb17d`。
-源码与构建说明：https://github.com/oviron/libmihomo-android/tree/5acd6a9ebf7946e18c8f0feaf8302fedf4ebb17d 。
+Android ARM64 内核使用 Mihomo v1.19.34，JNI 包装库为 libmihomo-android v0.3.14（GPL-3.0），
+固定提交 `1fc10afa1fcd545ee8ddcfbd82b8dbdc7f34e0e6`。
+源码与构建说明：https://github.com/oviron/libmihomo-android/tree/1fc10afa1fcd545ee8ddcfbd82b8dbdc7f34e0e6 。
 AAR SHA-256 固定校验，许可与来源记录随 APK 放在 `assets/licenses/`。
 Kotlin 标准库 2.2.21 为 Apache-2.0。
 
 Android 二维码识别使用 ZXing Android Embedded 4.3.0（https://github.com/journeyapps/zxing-android-embedded）
 和 ZXing Core 3.5.3（https://github.com/zxing/zxing），均为 Apache-2.0。
 相机图像与用户选择的照片在设备上识别，不上传至识别服务。
+
+
+## GPUI 迁移与 Linux 兼容补丁
+
+`desktop-gpui` 锁定 GPUI 0.2.2（Apache-2.0），复用已有 Rust 后端与原生管理员助手。迁移包使用 base64（MIT OR Apache-2.0）、sha2（MIT OR Apache-2.0）、tempfile（MIT OR Apache-2.0）与 image 的 WebP 解码能力（MIT OR Apache-2.0）；具体版本见 `desktop-gpui/Cargo.lock`。
+
+GPUI 间接依赖的 xattr 0.2.3（MIT OR Apache-2.0）保存在 `desktop-gpui/vendor/xattr-0.2.3/`，仅对 Linux/Android 的缺失属性错误常量改用 `libc::ENODATA`；来源、原始 crate SHA256、维护说明和原始许可证随源码保存。此补丁不是 GPUI renderer fork。
+
+
+GPUI 候选包新增 `licenses/gpui-dependencies/` 及 `licenses/gpui-windows-x64.json` / `gpui-linux-x64.json`，按锁文件的平台解析图保留原许可、版权与来源。未附独立许可文本的历史 crate 同时保留经 crates.io checksum 验证的原始已发布源码包及 SPDX/作者声明，不伪造原许可文本。依赖图包含开发依赖，记录不等于所有条目均链接进运行时，也不构成法律认证。
+
+
+GPUI 原生界面复用现有 lucide-vue-next 0.468.0 的矢量图标路径（ISC），来源为 https://github.com/lucide-icons/lucide 。原始版权及许可正文见 `licenses/gpui-ui/LUCIDE-LICENSE`；嵌入资源来源见 `desktop-gpui/assets/ORIGIN.md`。品牌图直接复用本仓库 `frontend/src/assets/brand.svg`。

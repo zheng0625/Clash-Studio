@@ -418,7 +418,7 @@ onUnmounted(()=>{disposed=true;unlistenClose?.();unlistenTray?.();unlistenTrayUp
           <button v-for="item in mobileTools" :key="item.id" :aria-pressed="page===item.id" @click="go(item.id)"><component :is="item.icon" :size="20"/><span>{{ item.label }}</span><ChevronRight :size="16"/></button>
           <button v-if="page!=='settings'" @click="go('settings')"><Settings2 :size="20"/><span>{{ t('设置与日志') }}</span><ChevronRight :size="16"/></button>
         </div>
-        <div class="desk-page-heading"><div><div class="desk-eyebrow">{{ page==='home'?'CLASH STUDIO':'CLASH STUDIO / '+page.toUpperCase() }}</div><h1>{{ page==='home'?t("概览"):title }}<span v-if="page==='home'" class="heading-dot">.</span></h1><p>{{ page==='home'?t("管理订阅配置、分流模块与本机代理。"):page==='modules'?t("管理可复用分流逻辑，按顺序组合到当前方案。"):page==='studio'?t("编辑订阅的节点、策略组与规则；保存发布后再应用。"):page==='connections'?t("读取内核真实连接，检查流量命中了什么规则。"):t("管理本机配置，查看当前运行状态。") }}</p></div><div class="heading-buttons"><button class="desk-btn" :disabled="!!busy" @click="refreshPage()"><RefreshCw :size="15"/>{{ t("刷新") }}</button><button v-if="page!=='home'" class="desk-btn" :disabled="!!busy||editorDirty||!selected||nativeCoreUnavailable||!runtimeReady" @click="apply"><Power :size="15"/>{{ applyLabel }}</button><button v-if="page==='home'||page==='subscriptions'" class="desk-btn" :class="{primary:!profiles.length}" @click="importOpen=true"><Plus :size="16"/>{{ t("导入订阅") }}</button></div></div>
+        <div class="desk-page-heading"><div><div class="desk-eyebrow">{{ page==='home'?'CLASH STUDIO':'CLASH STUDIO / '+page.toUpperCase() }}</div><h1>{{ page==='home'?t("概览"):title }}<span v-if="page==='home'" class="heading-dot">.</span></h1><p>{{ page==='home'?t("管理订阅配置、分流模块与本机代理。"):page==='modules'?t("管理可复用分流逻辑，按顺序组合到当前方案。"):page==='studio'?t("编辑订阅的节点、策略组与规则；保存发布后再应用。"):page==='connections'?t("读取内核真实连接，检查流量命中了什么规则。"):t("管理本机配置，查看当前运行状态。") }}</p></div><div class="heading-buttons"><button class="desk-btn" :disabled="!!busy" @click="refreshPage()"><RefreshCw :size="15"/>{{ t("刷新") }}</button><button v-if="page!=='home'&&(isAndroid||page!=='settings'||settingsTab==='logs')" class="desk-btn" :disabled="!!busy||editorDirty||!selected||nativeCoreUnavailable||!runtimeReady" @click="apply"><Power :size="15"/>{{ applyLabel }}</button><button v-if="page==='home'||page==='subscriptions'" class="desk-btn" :class="{primary:!profiles.length}" @click="importOpen=true"><Plus :size="16"/>{{ t("导入订阅") }}</button></div></div>
 
         <div v-if="loadError" class="desk-alert error">{{ message(loadError) }} <button @click="perform('retry',load)">{{ t("重试") }}</button></div>
         <div v-if="runtimeError" class="desk-alert error">{{ t("运行状态读取失败：{0}", [runtimeError]) }}</div>
@@ -475,7 +475,68 @@ onUnmounted(()=>{disposed=true;unlistenClose?.();unlistenTray?.();unlistenTrayUp
           <div class="settings-tabs" role="tablist" :aria-label="t('设置与日志')"><button role="tab" :aria-selected="settingsTab==='general'" @click="selectSettingsTab('general')">{{ t("设置") }}</button><button role="tab" :aria-selected="settingsTab==='logs'" @click="selectSettingsTab('logs')">{{ t("运行日志") }}</button></div>
           <div v-show="settingsTab==='general'" class="settings-stack">
 
-          <ClientSettings :view-query="settingsSearch" @view-query="settingsSearch=$event" @ready="restoreScroll" @connections="go('connections')" :core-available="!isAndroid&&!nativeCoreUnavailable" :android="isAndroid" :validation="validationBuild" :running="runtime.running" :port="runtime.active?.mixed_port||mixedPort" @notice="notify" @changed="clientSettingsChanged" @dirty="networkSettingsDirty=$event" @diagnostics="selectSettingsTab('logs')"><template #language><LanguageSettings/></template><template #permissions><AndroidPermissions v-if="isAndroid"/></template><template #proxy><section class="desk-card settings-card local-runtime-card proxy-settings-card"><div class="section-head"><div><h2>{{ t("连接与代理") }}</h2><p>Mihomo<span v-if="platform.os"> · {{ platformLabel }}</span></p></div><Power :size="21"/></div><div class="proxy-settings-columns"><div class="proxy-mode-settings"><div class="setting-row"><div><strong>{{ t("接管模式") }}</strong><small>{{ t("当前实际状态：{0}。停止内核时尝试恢复代理与路由。", [actualMode]) }}</small></div></div><label class="desk-field launch-profile">{{ t('当前方案') }}<select :value="selected" :disabled="!!busy" @change="choose(($event.target as HTMLSelectElement).value)"><option v-if="!profiles.length" value="">{{ t('先导入订阅') }}</option><option v-for="p in profiles" :key="p.id" :value="p.id">{{ p.title }}</option></select></label>
+          <ClientSettings :view-query="settingsSearch" @view-query="settingsSearch=$event" @ready="restoreScroll" @connections="go('connections')" :core-available="!isAndroid&&!nativeCoreUnavailable" :android="isAndroid" :validation="validationBuild" :running="runtime.running" :port="runtime.active?.mixed_port||mixedPort" @notice="notify" @changed="clientSettingsChanged" @dirty="networkSettingsDirty=$event" @diagnostics="selectSettingsTab('logs')"><template #language><LanguageSettings/></template><template #permissions><AndroidPermissions v-if="isAndroid"/></template><template #proxy>
+            <section v-if="!isAndroid" class="desk-card settings-card proxy-settings-card desktop-proxy-card">
+              <div class="section-head">
+                <div>
+                  <h2>{{ t('连接与代理') }}</h2>
+                  <p>Mihomo<span v-if="platform.os"> · {{ platformLabel }}</span></p>
+                </div>
+                <span class="desktop-proxy-status" role="status">{{ !runtimeReady||runtimeError?t('运行状态待确认'):actualMode }}</span>
+              </div>
+
+              <div class="desktop-proxy-fields">
+                <label class="desktop-proxy-row">
+                  <span>{{ t('当前方案') }}</span>
+                  <select :value="selected" :disabled="!!busy" @change="choose(($event.target as HTMLSelectElement).value)">
+                    <option v-if="!profiles.length" value="">{{ t('先导入订阅') }}</option>
+                    <option v-for="profile in profiles" :key="profile.id" :value="profile.id">{{ profile.title }}</option>
+                  </select>
+                </label>
+                <div class="desktop-proxy-row">
+                  <span id="desktop-proxy-mode-label">{{ t('接管方式') }}</span>
+                  <div class="desktop-proxy-modes" role="group" aria-labelledby="desktop-proxy-mode-label">
+                    <button type="button" :aria-pressed="proxyMode==='system'||!supportsTun" :disabled="!!busy||!runtimeReady||nativeCoreUnavailable" @click="selectMode('system')">{{ t(supportsSystemProxy?'系统代理':'仅代理端口') }}</button>
+                    <button type="button" :aria-pressed="proxyMode==='tun'&&supportsTun" :disabled="!!busy||!runtimeReady||nativeCoreUnavailable||!supportsTun" @click="selectMode('tun')">{{ t('TUN 模式') }}</button>
+                  </div>
+                </div>
+                <template v-if="proxyMode==='tun'&&supportsTun">
+                  <label class="desktop-proxy-row">
+                    <span>{{ t('TUN 协议栈') }}</span>
+                    <select v-model="tunStack" :disabled="!!busy||nativeCoreUnavailable">
+                      <option value="mixed">{{ t('Mixed · 混合协议栈') }}</option>
+                      <option value="system">{{ t('System · 系统协议栈') }}</option>
+                      <option value="gvisor">{{ t('gVisor · 用户空间协议栈') }}</option>
+                    </select>
+                  </label>
+                  <div class="desktop-proxy-permission">
+                    <span v-if="platform.os==='windows'" :class="{'desktop-proxy-warning':!runtime.tun?.driver_installed}">{{ t(runtime.tun?.driver_installed?'Wintun 已就绪':'Wintun 缺失') }}</span>
+                    <span v-if="runtime.tun?.helper">{{ t('管理员助手已连接') }}</span>
+                    <span v-else-if="runtime.tun?.admin">{{ t('当前已具备 TUN 权限') }}</span>
+                    <button v-else-if="runtimeReady&&!nativeCoreUnavailable" type="button" class="desk-btn" :disabled="!!busy" @click="elevate"><ShieldCheck :size="15"/>{{ t('请求管理员权限') }}</button>
+                  </div>
+                </template>
+                <p v-if="(proxyMode==='tun'||runtime.tun?.enabled)&&runtime.tun?.conflicts.length" class="inline-note" role="status">{{ t('其他内核运行中：{0}。启用 TUN 前请先关闭，以避免路由冲突。', [runtime.tun.conflicts.join('、')]) }}</p>
+              </div>
+
+              <div class="desktop-proxy-fields desktop-proxy-addresses">
+                <ProxyPortSettings compact :busy="!!busy||!runtimeReady" :running="runtime.running" :port="mixedPort" @changed="clientSettingsChanged" @dirty="portSettingsDirty=$event" @notice="notify"/>
+                <div v-if="!nativeCoreUnavailable" class="desktop-proxy-row">
+                  <span>{{ t('本机地址') }}</span>
+                  <div class="proxy-address"><code>http://127.0.0.1:{{ runtime.active?.mixed_port||mixedPort }}</code><button type="button" class="desk-text-btn" @click="copyProxy">{{ t('复制') }}</button></div>
+                </div>
+                <p v-else class="desktop-proxy-note">{{ t('端口仅作为配置保存，当前不会启动代理监听。') }}</p>
+              </div>
+
+              <p v-if="!runtime.running&&runtime.events.some(event=>event.message==='系统代理恢复失败，请检查系统代理状态')" class="desk-alert error" role="status">{{ t('系统代理恢复失败，请检查系统代理状态') }}</p>
+              <div class="desktop-proxy-actions">
+                <span v-if="busy==='apply'||applyFailed||needsApply" class="desktop-proxy-note" role="status">{{ configStatus }}</span>
+                <button v-if="runtime.running||busy==='apply'||busy==='stop'" type="button" class="desk-btn primary" :disabled="!!busy&&busy!=='apply'" @click="stop"><Power :size="15"/>{{ busy==='stop'?t('正在停止…'):t('停止内核') }}</button>
+                <button v-else type="button" class="desk-btn primary" :disabled="!!busy||editorDirty||!selected||nativeCoreUnavailable||!runtimeReady" @click="apply"><Power :size="15"/>{{ runtimeReady&&!applyFailed?t('启动内核'):applyLabel }}</button>
+                <button v-if="runtime.running" type="button" class="desk-btn" :disabled="!!busy||editorDirty||!selected||nativeCoreUnavailable||!runtimeReady" @click="apply">{{ applyLabel }}</button>
+              </div>
+            </section>
+            <section v-else class="desk-card settings-card local-runtime-card proxy-settings-card"><div class="section-head"><div><h2>{{ t("连接与代理") }}</h2><p>Mihomo<span v-if="platform.os"> · {{ platformLabel }}</span></p></div><Power :size="21"/></div><div class="proxy-settings-columns"><div class="proxy-mode-settings"><div class="setting-row"><div><strong>{{ t("接管模式") }}</strong><small>{{ t("当前实际状态：{0}。停止内核时尝试恢复代理与路由。", [actualMode]) }}</small></div></div><label class="desk-field launch-profile">{{ t('当前方案') }}<select :value="selected" :disabled="!!busy" @change="choose(($event.target as HTMLSelectElement).value)"><option v-if="!profiles.length" value="">{{ t('先导入订阅') }}</option><option v-for="p in profiles" :key="p.id" :value="p.id">{{ p.title }}</option></select></label>
               <p v-if="!isAndroid" class="mode-label">{{ t('接管方式') }}</p><div v-if="!isAndroid" class="mode-options" role="group" :aria-label="t('设置接管模式')"><button :class="{selected:proxyMode==='system'}" :disabled="!!busy" @click="selectMode('system')"><Globe2 :size="16"/><span>{{ t(runtime.proxy.supported?"系统代理":"仅代理端口") }}</span><Check v-if="proxyMode==='system'" :size="14"/></button><button :class="{selected:proxyMode==='tun'}" :disabled="!!busy||!runtime.tun?.supported" @click="selectMode('tun')"><ShieldCheck :size="16"/><span>{{ t("TUN 模式") }}</span><Check v-if="proxyMode==='tun'" :size="14"/></button></div><div v-if="!isAndroid" class="tun-settings"><label class="desk-field">{{ t("TUN 协议栈") }}<select v-model="tunStack" :disabled="!runtime.tun?.supported"><option value="mixed">{{ t("Mixed · 混合协议栈") }}</option><option value="system">{{ t("System · 系统协议栈") }}</option><option value="gvisor">{{ t("gVisor · 用户空间协议栈") }}</option></select></label><p v-if="runtime.tun?.conflicts.length" class="inline-note">{{ t("其他内核运行中：{0}。启用 TUN 前请先关闭，以避免路由冲突。", [runtime.tun.conflicts.join('、')]) }}</p><button v-if="runtime.tun?.supported&&!runtime.tun?.admin" class="desk-btn" :disabled="!!busy" @click="elevate"><ShieldCheck :size="15"/>{{ t("请求管理员权限") }}</button><p v-if="runtime.tun?.supported&&platform.os==='windows'" class="small-explanation">{{ t("驱动：{0} · 网卡名称 ClashStudio", [runtime.tun?.driver_installed?t("Wintun 已就绪"):t("Wintun 缺失")]) }}</p><p v-if="runtime.tun?.supported&&platform.os==='linux'" class="small-explanation">{{ t("Linux TUN 使用系统网络权限；授权保留在内核文件上，替换内核后需重新申请。") }}</p></div></div><div class="proxy-connection-settings"><ProxyPortSettings :running="runtime.running" :port="mixedPort" @changed="clientSettingsChanged" @dirty="portSettingsDirty=$event" @notice="notify"/><div v-if="!nativeCoreUnavailable" class="proxy-address"><code>http://127.0.0.1:{{ runtime.active?.mixed_port||mixedPort }}</code><button class="desk-text-btn" @click="copyProxy">{{ t("复制") }}</button></div><p v-if="nativeCoreUnavailable" class="small-explanation">{{ t("端口仅作为配置保存，当前不会启动代理监听。") }}</p><p v-else-if="isAndroid" class="small-explanation">{{ t("可在支持 HTTP / SOCKS 代理的应用中填写上方本地地址。") }}</p><p v-else class="small-explanation">{{ t("系统代理仅覆盖遵守系统代理设置的应用；也可在单个应用中填写上方地址。当前系统代理：{0}", [runtime.proxy.enabled?runtime.proxy.server:t("未启用")]) }}</p></div></div><p v-if="isAndroid" class="android-network-note">{{ nativeDevelopment?t("通过 Android VPN 接管流量；首次启动需要系统授权，局域网保持直连。"):validationBuild?t("代理内核与 VPN 尚不可用。"):t("安卓 VPN 服务尚未接入，当前仅提供本地代理端口。") }}</p><p v-else class="helper-status">{{ !runtime.tun?.supported?(runtime.proxy.supported?t("已支持系统代理自动接管；当前平台暂未开放 TUN。"):t("当前平台暂仅支持手动代理端口。")):runtime.tun?.helper?t("管理员助手已连接"):runtime.tun?.admin?t("当前已具备 TUN 权限"):t("TUN 权限按需申请，主窗口无需重启") }}</p><div class="config-actions"><button class="desk-btn primary" :disabled="!!busy||editorDirty||!selected||nativeCoreUnavailable||!runtimeReady" @click="apply">{{ applyLabel }}</button><button class="desk-btn danger" :disabled="(!!busy&&busy!=='apply')||(!runtime.running&&busy!=='apply')" @click="stop"><Power :size="15"/>{{ t("停止内核") }}</button></div></section></template></ClientSettings>
           </div>
           <RuntimeLogPanel v-if="settingsTab==='logs'" :view-state="logView" @view-state="logView=$event" @ready="restoreScroll" :events="runtime.events" @notice="notify"/>

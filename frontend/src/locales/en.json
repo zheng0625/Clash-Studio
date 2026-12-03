@@ -877,6 +877,8 @@
   "完成编辑后，仍需保存规则并应用": "After editing, save the rules and apply them.",
   "连接与代理": "Connection & proxy",
   "代理端口": "Proxy port",
+  "本机地址": "Local address",
+  "系统代理恢复失败，请检查系统代理状态": "System proxy restoration failed. Check your system proxy settings.",
   "代理认证": "Proxy authentication",
   "外观与语言": "Appearance & language",
   "主题": "Theme",
